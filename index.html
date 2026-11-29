@@ -869,7 +869,7 @@ function renderOnlineList(){
   const all = onlineSet();
   let h = '<div class="sec"><h2>📦 通販・オンライン</h2><span>移動不要 ' + all.length + '件</span></div>';
   if(!all.length){ el.innerHTML = h + '<div class="empty">この条件に合う通販はありません。</div>'; return; }
-  h += '<div class="empty" style="margin:0 0 8px">応募はネットで完結。締切が朝の回（Toreca Port 10:00／Joshin 9:59）は前夜までに。</div>';
+  h += '<div class="empty" style="margin:0 0 8px">応募はネットで完結。締切が朝9〜10時の回は前夜までに済ませる。</div>';
   h += all.map(cardHtml).join('');
   el.innerHTML = h;
 }
