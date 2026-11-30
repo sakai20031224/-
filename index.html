@@ -1163,7 +1163,7 @@ function cardHtml(it){
   let h = '<article class="card' + (st === 'applied' ? ' applied' : '') + (st === 'skipped' ? ' skipped' : '') + '" data-id="' + it.id + '">';
   h += '<div class="crow">';
   if(isNew(it)) h += '<span class="tg new">🆕 新着</span>';
-  var ct = it.cat === 'poke' ? ['poke','ポケカ'] : it.cat === 'wanpi' ? ['wanpi','ワンピ'] : ['other','その他'];
+  var ct = it.cat === 'poke' ? ['poke','ポケカ'] : (it.cat === 'wanpi' || it.cat === 'op') ? ['wanpi','ワンピ'] : ['other','その他'];
   h += '<span class="tg ' + ct[0] + '">' + ct[1] + '</span>';
   if(isBox) h += '<span class="tg box">BOX</span>';
   h += '<span class="tg kind">' + (it.kind === 'store' ? '店頭' : '通販') + '</span>';
