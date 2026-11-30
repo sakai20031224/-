@@ -137,6 +137,7 @@ html.nojs .card{cursor:auto}
 .tg.new{background:#e8eafd;color:#3730a3;border-color:#cfd3fb}
 .tg.ap{background:#e2f5ea;color:#08663a;border-color:#bfe9d2}
 .tg.sk{background:#f5f6f8;color:#8b95a3;border-color:#e6e9ee}
+.tg.other{background:#eef1f5;color:#475467;border-color:#e3e7ec}
 .dl{margin-left:auto;font-size:11px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dl.red{color:var(--red)} .dl.amber{color:var(--amber)} .dl.blue{color:var(--blue)}
 .dl.violet{color:var(--violet)} .dl.gray{color:var(--dim2)}
@@ -331,7 +332,7 @@ footer{padding:14px 12px 30px;font-size:10px;color:var(--dim2);line-height:1.7}
 <div id="top"></div>
 <header class="hd">
   <h1>大分 トレカ抽選マップ</h1>
-  <p class="sub">ポケカ・ワンピ 全16件｜2026/11/30 08:50 時点｜店頭は<a href="#rule" style="color:#0f7b6c;font-weight:700">大分県内の抽選</a>（0件）＋通販（16件）</p>
+  <p class="sub" id="hdSub">ポケカ・ワンピ 全16件｜2026/11/30 08:50 時点｜店頭は<a href="#rule" style="color:#0f7b6c;font-weight:700">大分県内の抽選</a>（0件）＋通販（16件）</p>
   <button class="key" id="openSpell" aria-label="復活の呪文">🔑</button>
   <div class="kpis" id="kpis">
     <div class="kpi"><b>16</b><span>掲載</span></div>
@@ -430,6 +431,7 @@ footer{padding:14px 12px 30px;font-size:10px;color:var(--dim2);line-height:1.7}
     <p><span class="k">判定</span>：🟢 差額 ≧ 完全コスト／🟡 差額 ≧ 現金ライン（暇な日ならアリ）／🔴 現金ライン割れ。
        同じエリア（大分市内・別府など）の抽選は合算して判断します。📦は通販（移動不要）。</p>
   </div>
+  <div class="ibox" id="extBox"></div>
   <div class="ibox">
     <h2 id="rule">📌 このマップについて</h2>
     <p><span class="k">掲載ルール（2026/11/27 本人指示）</span>：地図は<b>大分県だけ</b>。店頭抽選は<b>大分県内なら全部載せる</b>（自宅・杵築から片道1時間半を超える佐伯・日田などは距離を注記）。県外の店頭受取のみの抽選は載せない（会場に取りに行けないため）。<b>全国通販・郵送可（配送あり）は必ず残す</b>。</p>
@@ -484,6 +486,396 @@ const OITA_HINT = {"url": "https://torecabiyori.com/chusen/area/oita/"};
 const S = {};
 STORES.forEach(function(s){ S[s.id] = s; });
 const DATA_AT = new Date('2026-11-30T08:50:00+09:00');
+
+/* ============================================================
+   📥 外部CSV（Googleフォーム → スプレッドシート）自動読み込み
+   ------------------------------------------------------------
+   ・Googleフォームの回答シートを「リンクを知っている全員（閲覧者）」で共有し、
+     https://docs.google.com/spreadsheets/d/<ID>/gviz/tq?tqx=out:csv&sheet=<シート名>
+     のURLを下の EXTERNAL_CSV_URL に入れると、回答が自動でマップに追加されます。
+   ・?csv=<URL> で別のCSVを試せます（例: index.html?csv=test.csv）。
+   ・空のままなら、これまでどおり埋め込みのデータだけで動きます。
+   ・列（Googleフォームの質問順）:
+     0 タイムスタンプ／1 タイトル／2 ジャンル／3 種別・エリア／4 定価／
+     5 買取相場目安／6 締切日時／7 応募URL／8 条件・補足・メモ／9 追加元
+     見出し行があれば、見出しの言葉から列を自動で判定します（列が増えてもOK）。
+   ============================================================ */
+const EXTERNAL_CSV_URL = "";
+
+/* ==EXT-CSV-BEGIN== */
+var EXT = {url:'', state:'idle', added:0, skipped:0, invalid:0, error:'', at:''};
+
+/* ---- RFC4180準拠の軽量CSVパーサ（引用符内のカンマ・改行・"" に対応） ---- */
+function extParseCSV(text){
+  var s = String(text == null ? '' : text);
+  if(s.charCodeAt(0) === 0xFEFF) s = s.slice(1);
+  var rows = [], row = [], field = '', inQ = false, i = 0, n = s.length;
+  while(i < n){
+    var ch = s.charAt(i);
+    if(inQ){
+      if(ch === '"'){
+        if(s.charAt(i+1) === '"'){ field += '"'; i += 2; continue; }
+        inQ = false; i += 1; continue;
+      }
+      field += ch; i += 1; continue;
+    }
+    if(ch === '"'){ inQ = true; i += 1; continue; }
+    if(ch === ','){ row.push(field); field = ''; i += 1; continue; }
+    if(ch === '\r' || ch === '\n'){
+      row.push(field); field = '';
+      rows.push(row); row = [];
+      if(ch === '\r' && s.charAt(i+1) === '\n') i += 1;
+      i += 1; continue;
+    }
+    field += ch; i += 1;
+  }
+  if(field !== '' || row.length){ row.push(field); rows.push(row); }
+  return rows.filter(function(r){
+    return r.some(function(c){ return String(c).replace(/\u3000/g, '').trim() !== ''; });
+  });
+}
+
+/* ---- 見出し行から列を判定（無い場合は仕様どおりの固定位置） ---- */
+var EXT_COLS = [
+  ['timestamp', /タイムスタンプ|送信日時|日時|timestamp/i],
+  ['title',     /タイトル|商品名|案件名|件名|品名/],
+  ['cat',       /ジャンル|作品|カテゴリ/],
+  ['area',      /種別|エリア|区分|受取|場所|地域|購入方法/],
+  ['msrp',      /定価|価格|販売価格/],
+  ['market',    /買取|相場/],
+  ['deadline',  /締切|締め切り|期限|受付終了/],
+  ['url',       /応募\s*url|応募先|応募リンク|リンク|url|フォーム/i],
+  ['cond',      /条件|補足|メモ|備考|注意/],
+  ['source',    /追加元|投稿者|報告者|申告者|情報源|追加者|出所/]
+];
+function extColMap(cells){
+  var map = {}, arr = cells || [];
+  EXT_COLS.forEach(function(def){
+    var key = def[0], re = def[1], i;
+    for(i = 0; i < arr.length; i++){
+      if(map[key] != null) break;
+      if(re.test(String(arr[i] == null ? '' : arr[i]))) map[key] = i;
+    }
+  });
+  return map;
+}
+
+/* ---- 正規化・照合 ---- */
+function extNormUrl(raw){
+  var s = String(raw == null ? '' : raw).replace(/[\u200b-\u200d\ufeff]/g, '').replace(/&amp;/g, '&').trim();
+  if(!s) return '';
+  if(/^\/\//.test(s)) s = 'https:' + s;
+  if(!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = 'https://' + s;
+  var m = s.match(/^([a-z][a-z0-9+.-]*):\/\/([^\/?#]+)([^?#]*)(\?[^#]*)?(#.*)?$/i);
+  if(!m) return s.toLowerCase();
+  var scheme = m[1].toLowerCase(), host = m[2].toLowerCase().replace(/^www\./, '');
+  var path = (m[3] || '/').replace(/\/+$/, '') || '/';
+  var query = m[4] || '', hash = m[5] || '';
+  if(query.length > 1){
+    var keep = [];
+    query.slice(1).split('&').forEach(function(kv){
+      if(!kv) return;
+      var k = kv.split('=')[0];
+      if(/^(utm_|gclid$|fbclid$|yclid$|igshid$|mc_cid$|mc_eid$|ref$)/i.test(k)) return;
+      keep.push(kv);
+    });
+    query = keep.length ? '?' + keep.join('&') : '';
+  } else { query = ''; }
+  return scheme + '://' + host + path + query + hash;
+}
+function extUrlKey(u){ return extNormUrl(u).replace(/#.*$/, ''); }
+function extNormTitle(t){
+  return String(t == null ? '' : t)
+    .replace(/[\s\u3000]/g, '')
+    .replace(/[（）()【】\[\]「」『』〈〉《》・,，、.。:：;；!！?？'"“”‘’\-－–—〜~\/／\\|｜+＋_＿*＊@＠&＆]/g, '')
+    .toLowerCase();
+}
+function extTitleSame(a, b){
+  if(!a || !b) return false;
+  if(a === b) return true;
+  var s = a.length <= b.length ? a : b, l = a.length <= b.length ? b : a;
+  return s.length >= 12 && l.indexOf(s) >= 0;
+}
+function extHash(str){
+  var h = 5381, s = String(str), i;
+  for(i = 0; i < s.length; i++){ h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; }
+  return h.toString(36);
+}
+
+/* ---- 値の読み取り ---- */
+function extNum(v){
+  var s = String(v == null ? '' : v).replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 65248); });
+  var m = s.replace(/[,，\s]/g, '').match(/(\d+(?:\.\d+)?)/);
+  return m ? Math.round(Number(m[1])) : null;
+}
+function extComma(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function extMarket(v){
+  var raw = String(v == null ? '' : v).trim();
+  if(!raw || /^(未確認|なし|不明|－|-|—|n\/a)$/i.test(raw)){
+    return {kind:'unknown', note:'買取相場の記入なし（外部追加）'};
+  }
+  var nums = [];
+  (raw.replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 65248); }).match(/\d[\d,]*(?:\.\d+)?/g) || []).forEach(function(x){
+    var n = Number(x.replace(/,/g, ''));
+    if(n > 0) nums.push(n);
+  });
+  if(!nums.length) return {kind:'unknown', note:'買取相場を読み取れませんでした（外部追加）'};
+  nums.sort(function(a, b){ return a - b; });
+  return {
+    low: nums[0], high: nums[nums.length - 1],
+    kind: /予想|予測|見込み/.test(raw) ? 'forecast' : 'actual',
+    note: '入力値「' + raw + '」（外部追加・未検証）'
+  };
+}
+function extPad(n){ n = Number(n) || 0; return (n < 10 ? '0' : '') + n; }
+function extIso(d){
+  return d.y + '-' + extPad(d.mo) + '-' + extPad(d.d) + 'T' + extPad(d.hh) + ':' + extPad(d.mm) + ':00+09:00';
+}
+function extFmtShort(d){ return d.mo + '/' + d.d + ' ' + extPad(d.hh) + ':' + extPad(d.mm); }
+function extParseDates(v){
+  var raw = String(v == null ? '' : v)
+    .replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 65248); })
+    .trim();
+  if(!raw) return [];
+  var out = [], m;
+  var wd = '(?:[（(][^）)]{0,4}[）)])?';   // 「12/8(火)」の曜日を許す
+  var full = new RegExp('(\\d{4})\\s*[-\\/\\.年]\\s*(\\d{1,2})\\s*[-\\/\\.月]\\s*(\\d{1,2})\\s*日?\\s*' + wd + '(?:\\s*T?\\s*(\\d{1,2})\\s*[:時]\\s*(\\d{1,2}))?', 'g');
+  while((m = full.exec(raw)) !== null){
+    out.push({y:+m[1], mo:+m[2], d:+m[3], hh:(m[4] != null ? +m[4] : 23), mm:(m[5] != null ? +m[5] : 59)});
+    if(out.length > 8) break;
+  }
+  if(!out.length){
+    var shortRe = new RegExp('(?:^|[^\\d])(\\d{1,2})\\s*[-\\/月]\\s*(\\d{1,2})\\s*日?\\s*' + wd + '(?:\\s*T?\\s*(\\d{1,2})\\s*[:時]\\s*(\\d{1,2}))?', 'g');
+    while((m = shortRe.exec(raw)) !== null){
+      out.push({y:0, mo:+m[1], d:+m[2], hh:(m[3] != null ? +m[3] : 23), mm:(m[4] != null ? +m[4] : 59)});
+      if(out.length > 8) break;
+    }
+    var nowY = new Date().getFullYear();
+    out = out.map(function(o){
+      var y = nowY;
+      if(new Date(y, o.mo - 1, o.d, o.hh, o.mm).getTime() < Date.now() - 200 * 864e5) y += 1;
+      o.y = y; return o;
+    });
+  }
+  out.sort(function(a, b){
+    return new Date(a.y, a.mo - 1, a.d, a.hh, a.mm) - new Date(b.y, b.mo - 1, b.d, b.hh, b.mm);
+  });
+  var seen = {};
+  return out.filter(function(o){
+    var k = o.y + '-' + o.mo + '-' + o.d + ' ' + o.hh + ':' + o.mm;
+    if(seen[k]) return false;
+    seen[k] = 1; return true;
+  });
+}
+function extStoreIds(text){
+  var s = String(text || ''), out = [];
+  (typeof STORES !== 'undefined' ? STORES : []).forEach(function(st){
+    var hit = false;
+    if(st.area && s.indexOf(st.area) >= 0) hit = true;
+    if(!hit && st.name && s.length >= 2 && (s.indexOf(st.name) >= 0 || st.name.indexOf(s) >= 0)) hit = true;
+    if(hit && out.indexOf(st.id) < 0) out.push(st.id);
+  });
+  return out;
+}
+
+/* ---- 1行 → ITEMSの1件 ---- */
+function extBuildItem(cells, map){
+  function cell(k){
+    var i = map[k];
+    if(i == null) return '';
+    var v = cells[i];
+    return v == null ? '' : String(v).replace(/[\u200b-\u200d\ufeff]/g, '').trim();
+  }
+  var title = cell('title').replace(/\s+/g, ' ');
+  if(!title) return {skip:'タイトルが空'};
+  var urlRaw = cell('url');
+  if(!urlRaw) return {skip:'応募URLが空'};
+  var urlToken = (urlRaw.match(/https?:\/\/[^\s<>"']+/i) || [urlRaw.split(/[\s\u3000]+/)[0]])[0];
+  if(!urlToken || !/\w/.test(urlToken)) return {skip:'応募URLを読めない'};
+  var url = /^[a-z][a-z0-9+.-]*:\/\//i.test(urlToken) ? urlToken : 'https://' + urlToken.replace(/^\/+/, '');
+
+  var g = cell('cat') + ' ' + title;
+  var cat = /ワンピ|ONE\s*PIECE|OP-?\d{2}|麦わら|フラッグス/i.test(g) ? 'wanpi'
+          : /ポケ|ポケモン|POK[eé]/i.test(g) ? 'poke'
+          : /その他|other/i.test(cell('cat')) ? 'other' : 'poke';
+  var isBox = /BOX|ボックス|１ＢＯＸ/i.test(title);
+  var ptype = isBox ? (cat === 'wanpi' ? 'wanpibox' : cat === 'poke' ? 'pokebox' : 'other') : 'other';
+
+  var a = cell('area');
+  var online = !a || /通販|通信販売|オンライン|ネット|郵送|宅配|配送/i.test(a);
+  var kind = online ? 'online' : 'store';
+  var pref;
+  if(/通販|通信販売|オンライン|ネット/i.test(a)) pref = '通販';
+  else if(!a) pref = '通販';
+  else if(/全国/.test(a)) pref = '全国';
+  else if(/大分/.test(a)) pref = '大分';
+  else pref = a.replace(/\s+/g, ' ').slice(0, 20);
+  var storeIds = kind === 'store' ? extStoreIds(a) : [];
+
+  var msrp = extNum(cell('msrp'));
+  var ds = extParseDates(cell('deadline'));
+  var deadline = null, period = '〜 期限の記載なし';
+  if(ds.length === 1){
+    deadline = extIso(ds[0]); period = '〜 ' + extFmtShort(ds[0]);
+  } else if(ds.length >= 2){
+    deadline = extIso(ds[ds.length - 1]);
+    period = extFmtShort(ds[0]) + ' 〜 ' + extFmtShort(ds[ds.length - 1]);
+  }
+
+  var condRaw = cell('cond');
+  var cond = condRaw || '条件の記載なし（応募ページで確認）';
+  var needsMember = condRaw
+    ? /会員|登録|アカウント|購入履歴|履歴|フォロー|フォロワー|\bID\b|メンバー|アプリ/i.test(condRaw)
+    : true;
+  var memberNote = condRaw
+    ? (needsMember ? condRaw : '')
+    : '会員登録・購入履歴の要否は未記入（応募ページで確認）';
+
+  var source = cell('source').replace(/\s+/g, ' ').slice(0, 24);
+  var ukey = extUrlKey(url), ntitle = extNormTitle(title);
+  var found = extParseDates(cell('timestamp'));
+
+  return {
+    id: 'ext-' + extHash(ukey + '|' + ntitle),
+    ext: true,
+    extUrl: ukey,
+    extTitle: ntitle,
+    extSource: source,
+    storeIds: storeIds,
+    kind: kind,
+    cat: cat,
+    ptype: ptype,
+    pref: pref,
+    title: title,
+    msrp: msrp,
+    price: msrp != null ? '定価 ' + extComma(msrp) + '円（フォームの入力値）' : '定価の記載なし（応募ページで確認）',
+    market: extMarket(cell('market')),
+    period: period,
+    deadline: deadline,
+    announce: '未定（応募ページで確認）',
+    buy: kind === 'online' ? '当選メールの案内に従って購入・配送' : '当選した店頭で購入',
+    method: '応募ページから応募',
+    cond: cond,
+    needsMember: needsMember,
+    memberNote: memberNote,
+    url: url,
+    urlLabel: '🎟️ 応募ページへ',
+    xUrl: '',
+    xLabel: '',
+    note: 'フォーム（外部CSV）から自動追加' + (source ? '。追加元: ' + source : '') +
+          (condRaw ? '' : '。条件が未記入なので応募ページで確認してください'),
+    foundAt: found.length ? extIso(found[0]) : new Date().toISOString()
+  };
+}
+
+/* ---- 取り込み（重複は既存の詳細を優先してスキップ） ---- */
+function extMerge(rows){
+  var stat = {added:0, skipped:0, invalid:0};
+  if(!rows || !rows.length) return stat;
+  var map = extColMap(rows[0] || []);
+  var start = 0;
+  if(map.title != null && (map.url != null || map.deadline != null || map.cat != null)){
+    start = 1;
+  } else {
+    map = {timestamp:0, title:1, cat:2, area:3, msrp:4, market:5, deadline:6, url:7, cond:8, source:9};
+    start = 0;
+  }
+  var seenId = {}, seenUrlTitle = [], seenTitle = [];
+  ITEMS.forEach(function(it){
+    seenId[it.id] = 1;
+    var t = extNormTitle(it.title);
+    seenUrlTitle.push({u: extUrlKey(it.url || ''), t: t});
+    if(t) seenTitle.push(t);
+  });
+  for(var r = start; r < rows.length; r++){
+    var row = rows[r];
+    if(!row || !row.length) continue;
+    var it = null;
+    try { it = extBuildItem(row, map); } catch(e){ it = {skip:'読み取りエラー'}; }
+    if(!it || it.skip){ stat.invalid++; continue; }
+    var dup = !!seenId[it.id], k;
+    if(!dup){
+      for(k = 0; k < seenUrlTitle.length; k++){
+        var e = seenUrlTitle[k];
+        if(e.u && it.extUrl && e.u === it.extUrl && (extTitleSame(e.t, it.extTitle) || !e.t || !it.extTitle)){ dup = true; break; }
+      }
+    }
+    if(!dup){
+      for(k = 0; k < seenTitle.length; k++){
+        if(extTitleSame(seenTitle[k], it.extTitle)){ dup = true; break; }
+      }
+    }
+    if(dup){ stat.skipped++; continue; }
+    ITEMS.push(it);
+    seenId[it.id] = 1;
+    seenUrlTitle.push({u: it.extUrl, t: it.extTitle});
+    if(it.extTitle) seenTitle.push(it.extTitle);
+    stat.added++;
+  }
+  return stat;
+}
+
+/* ---- 取得 ---- */
+function extCsvUrl(){
+  var q = '';
+  try { q = String((new URLSearchParams(window.location.search)).get('csv') || '').trim(); } catch(e){ q = ''; }
+  return q || String(EXTERNAL_CSV_URL || '').trim();
+}
+function extStatusLine(){
+  if(EXT.state === 'loading') return ' ／ 📥 外部CSV 読み込み中…';
+  if(EXT.state === 'ok') return ' ／ 📥 外部CSVから ' + EXT.added + '件追加' + (EXT.skipped ? '（重複' + EXT.skipped + '件は除外）' : '');
+  if(EXT.state === 'error') return ' ／ ⚠ 外部CSVを読めません（' + EXT.error + '）';
+  return '';
+}
+function extLoad(){
+  var url = extCsvUrl();
+  EXT.url = url;
+  if(!url){ EXT.state = 'none'; renderAll(); return; }
+  EXT.state = 'loading'; EXT.error = '';
+  renderAll();
+  if(typeof fetch !== 'function'){ EXT.state = 'error'; EXT.error = 'fetch非対応'; renderAll(); return; }
+  fetch(url, {cache:'no-store'}).then(function(res){
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    return res.text();
+  }).then(function(text){
+    var stat = extMerge(extParseCSV(text));
+    EXT.added = stat.added; EXT.skipped = stat.skipped; EXT.invalid = stat.invalid;
+    EXT.state = 'ok'; EXT.at = new Date().toISOString();
+    renderAll();
+    if(stat.added) toast('📥 外部CSVから ' + stat.added + '件を追加しました');
+  }).catch(function(err){
+    EXT.state = 'error';
+    EXT.error = (err && err.message) ? err.message : '取得できませんでした';
+    renderAll();
+  });
+}
+
+/* ---- 基準タブの案内 ---- */
+function extInfoHtml(){
+  if(EXT.state === 'loading') return '<b style="color:#b54708">読み込み中…</b>';
+  if(EXT.state === 'ok'){
+    return '<b style="color:#08663a">✔ 外部CSVから' + EXT.added + '件を追加しました</b>' +
+      (EXT.skipped ? '（重複' + EXT.skipped + '件は除外）' : '') +
+      (EXT.invalid ? '（必須項目が空の' + EXT.invalid + '件はスキップ）' : '');
+  }
+  if(EXT.state === 'error') return '<b style="color:#b42318">⚠ 読み込み失敗：' + EXT.error + '</b>（埋め込みのデータだけで表示中）';
+  return 'いまは<b>未設定</b>（埋め込みの' + ITEMS.length + '件だけで表示中）。';
+}
+function renderExtBox(){
+  var el = document.getElementById('extBox');
+  if(!el) return;
+  el.innerHTML = '<h2>📥 フォームから追加（外部CSV）</h2>' +
+    '<p>状態：' + extInfoHtml() + '</p>' +
+    (EXT.url ? '<p style="word-break:break-all;font-size:10.5px;color:#727d8c">読み込み先：' + EXT.url + '</p>' : '') +
+    '<p>Googleフォームの回答シートを公開CSVにしたURLを、マップの <code>EXTERNAL_CSV_URL</code> に入れると、回答がそのまま自動で増えます（どのAI・誰でも同じ手順で追加できます）。</p>' +
+    '<ul>' +
+    '<li>シートの共有：<b>リンクを知っている全員（閲覧者）</b></li>' +
+    '<li>CSV：<code>docs.google.com/spreadsheets/d/&lt;ID&gt;/gviz/tq?tqx=out:csv&amp;sheet=&lt;シート名&gt;</code></li>' +
+    '<li>列（フォームの質問順）：タイムスタンプ／タイトル／ジャンル／種別・エリア／定価／買取相場目安／締切日時／応募URL／条件・補足・メモ／追加元</li>' +
+    '<li>同じ応募URL・同じ商品名は重複として追加しません（埋め込みの詳しいデータを優先）。</li>' +
+    '</ul>';
+}
+/* ==EXT-CSV-END== */
 
 /* ================= 保存状態 ================= */
 const LS_KEY = 'kyushu_tcg_lottery_status_v1';
@@ -771,7 +1163,8 @@ function cardHtml(it){
   let h = '<article class="card' + (st === 'applied' ? ' applied' : '') + (st === 'skipped' ? ' skipped' : '') + '" data-id="' + it.id + '">';
   h += '<div class="crow">';
   if(isNew(it)) h += '<span class="tg new">🆕 新着</span>';
-  h += '<span class="tg ' + (it.cat === 'poke' ? 'poke' : 'wanpi') + '">' + (it.cat === 'poke' ? 'ポケカ' : 'ワンピ') + '</span>';
+  var ct = it.cat === 'poke' ? ['poke','ポケカ'] : it.cat === 'wanpi' ? ['wanpi','ワンピ'] : ['other','その他'];
+  h += '<span class="tg ' + ct[0] + '">' + ct[1] + '</span>';
   if(isBox) h += '<span class="tg box">BOX</span>';
   h += '<span class="tg kind">' + (it.kind === 'store' ? '店頭' : '通販') + '</span>';
   if(st === 'applied') h += '<span class="tg ap">✅ 応募済み</span>';
@@ -784,7 +1177,7 @@ function cardHtml(it){
     h += '<div class="resbar"><div><div class="l">結果発表</div><div class="d">' + it.announce + '</div></div></div>';
   }
   h += moneyHtml(it);
-  if(!it.startsLater) h += '<div class="meta">締切 <b>' + dlShort(it) + '</b></div>';
+  if(!it.startsLater) h += '<div class="meta">締切 <b>' + dlShort(it) + '</b>' + (it.extSource ? ' ・ 📥 ' + it.extSource : '') + '</div>';
   else h += '<div class="meta">受付開始 <b>' + it.period.split('〜')[0].trim() + '</b></div>';
   if(st !== 'applied') h += '<div class="jd ' + j.cls + '">' + judgeShort(it) + '<em>' + judgeNote(it) + '</em></div>';
   h += '<div class="acts">';
@@ -820,6 +1213,14 @@ function renderKpis(){
     '<div class="kpi"><b>' + todo + '</b><span>未応募</span></div>' +
     '<div class="kpi green"><b>' + applied + '</b><span>応募済み</span></div>' +
     '<div class="kpi red"><b>' + todayN + '</b><span>本日締切</span></div>';
+  var sub = document.getElementById('hdSub');
+  if(sub){
+    var storeN = ITEMS.filter(function(i){ return i.kind === 'store'; }).length;
+    var onlineN = ITEMS.filter(function(i){ return i.kind === 'online'; }).length;
+    sub.innerHTML = 'ポケカ・ワンピ 全' + ITEMS.length + '件｜2026/11/30 08:50 時点｜店頭は' +
+      '<a href="#rule" style="color:#0f7b6c;font-weight:700">大分県内の抽選</a>（' + storeN + '件）＋通販（' + onlineN + '件）' +
+      extStatusLine();
+  }
 }
 function renderTabs(){
   const mapN = mapSet().length, onN = onlineSet().length, apN = appliedSet().length;
@@ -862,7 +1263,14 @@ function renderMapList(){
     h += all.length ? secHtml('🗺 大分県内の店頭抽選', all.length + '件', all)
                     : oitaHintHtml() + '<div class="empty">この条件に合う店頭抽選はありません。上の絞り込みを広げてみてください。</div>';
   }
+  const noGeo = geoLessStoreSet();
+  if(noGeo.length){
+    h += secHtml('🏙 店頭抽選（地図の座標が未登録）', noGeo.length + '件・受取先は各応募ページで確認', noGeo);
+  }
   el.innerHTML = h;
+}
+function geoLessStoreSet(){
+  return ITEMS.filter(it => it.kind === 'store' && storeOf(it).length === 0 && passesCore(it) && statusOk(it)).sort(sortItems);
 }
 function renderOnlineList(){
   const el = document.getElementById('list-online');
@@ -1206,7 +1614,7 @@ function renderPanels(){
   else if(state.tab === 'deadline'){ renderDeadlineList(); }
 }
 function renderAll(){
-  renderKpis(); renderTabs(); renderPanels();
+  renderKpis(); renderTabs(); renderPanels(); renderExtBox();
 }
 
 /* ================= 操作 ================= */
@@ -1309,6 +1717,7 @@ function syncChips(){
 }
 syncChips();
 renderAll();
+extLoad();
 })();
 
 </script>
