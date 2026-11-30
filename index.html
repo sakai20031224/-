@@ -431,6 +431,7 @@ footer{padding:14px 12px 30px;font-size:10px;color:var(--dim2);line-height:1.7}
     <p><span class="k">判定</span>：🟢 差額 ≧ 完全コスト／🟡 差額 ≧ 現金ライン（暇な日ならアリ）／🔴 現金ライン割れ。
        同じエリア（大分市内・別府など）の抽選は合算して判断します。📦は通販（移動不要）。</p>
   </div>
+  <div class="ibox" id="jsonBox"></div>
   <div class="ibox" id="extBox"></div>
   <div class="ibox">
     <h2 id="rule">📌 このマップについて</h2>
@@ -768,6 +769,35 @@ function extBuildItem(cells, map){
   };
 }
 
+/* ---- 重複判定（CSV・AI別JSONで共通：id → URL＋タイトル → タイトルの順） ---- */
+function extSeenIndex(){
+  var seen = {ids:{}, urlTitle:[], titles:[]};
+  ITEMS.forEach(function(it){
+    seen.ids[it.id] = 1;
+    var t = extNormTitle(it.title);
+    seen.urlTitle.push({u: extUrlKey(it.url || ''), t: t});
+    if(t) seen.titles.push(t);
+  });
+  return seen;
+}
+function extIsDup(it, seen){
+  if(seen.ids[it.id]) return true;
+  var k, e;
+  for(k = 0; k < seen.urlTitle.length; k++){
+    e = seen.urlTitle[k];
+    if(e.u && it.extUrl && e.u === it.extUrl && (extTitleSame(e.t, it.extTitle) || !e.t || !it.extTitle)) return true;
+  }
+  for(k = 0; k < seen.titles.length; k++){
+    if(extTitleSame(seen.titles[k], it.extTitle)) return true;
+  }
+  return false;
+}
+function extSeenAdd(it, seen){
+  seen.ids[it.id] = 1;
+  seen.urlTitle.push({u: it.extUrl, t: it.extTitle});
+  if(it.extTitle) seen.titles.push(it.extTitle);
+}
+
 /* ---- 取り込み（重複は既存の詳細を優先してスキップ） ---- */
 function extMerge(rows){
   var stat = {added:0, skipped:0, invalid:0};
@@ -780,37 +810,15 @@ function extMerge(rows){
     map = {timestamp:0, title:1, cat:2, area:3, msrp:4, market:5, deadline:6, url:7, cond:8, source:9};
     start = 0;
   }
-  var seenId = {}, seenUrlTitle = [], seenTitle = [];
-  ITEMS.forEach(function(it){
-    seenId[it.id] = 1;
-    var t = extNormTitle(it.title);
-    seenUrlTitle.push({u: extUrlKey(it.url || ''), t: t});
-    if(t) seenTitle.push(t);
-  });
+  var seen = extSeenIndex();
   for(var r = start; r < rows.length; r++){
     var row = rows[r];
     if(!row || !row.length) continue;
     var it = null;
     try { it = extBuildItem(row, map); } catch(e){ it = {skip:'読み取りエラー'}; }
     if(!it || it.skip){ stat.invalid++; continue; }
-    var dup = !!seenId[it.id], k;
-    if(!dup){
-      for(k = 0; k < seenUrlTitle.length; k++){
-        var e = seenUrlTitle[k];
-        if(e.u && it.extUrl && e.u === it.extUrl && (extTitleSame(e.t, it.extTitle) || !e.t || !it.extTitle)){ dup = true; break; }
-      }
-    }
-    if(!dup){
-      for(k = 0; k < seenTitle.length; k++){
-        if(extTitleSame(seenTitle[k], it.extTitle)){ dup = true; break; }
-      }
-    }
-    if(dup){ stat.skipped++; continue; }
-    ITEMS.push(it);
-    seenId[it.id] = 1;
-    seenUrlTitle.push({u: it.extUrl, t: it.extTitle});
-    if(it.extTitle) seenTitle.push(it.extTitle);
-    stat.added++;
+    if(extIsDup(it, seen)){ stat.skipped++; continue; }
+    ITEMS.push(it); extSeenAdd(it, seen); stat.added++;
   }
   return stat;
 }
@@ -876,6 +884,342 @@ function renderExtBox(){
     '</ul>';
 }
 /* ==EXT-CSV-END== */
+
+/* ============================================================
+   📥 AI別JSON（Muse・Cue・その他）の自動読み込み
+   ------------------------------------------------------------
+   ・同じフォルダの data_muse.json / data_cue.json / data_other.json を並列に取得し、
+     中身のオブジェクトを ITEMS 形式に正規化してマージします（中身は空配列 [] でもOK）。
+   ・どのファイルも「配列」でも「{"items":[...]}」でも、1行に1件のJSON（JSONL）でも読めます。
+   ・項目は ITEMS の完全形式でも、title / cat / pref / msrp / market / deadline / url / note だけでOK。
+   ・取得エラー・空配列・壊れたJSONでも、埋め込みの16件はそのまま表示されます。
+   ・重複は id → URL＋タイトル → タイトルの順で判定し、埋め込みの詳しいデータを優先します。
+   仕様は AI_SHARE_GUIDE.md。
+   ============================================================ */
+/* ==JSON-SHARE-BEGIN== */
+var JC_FILES = [
+  {file:'./data_muse.json',  key:'data_muse.json',  who:'Muse'},
+  {file:'./data_cue.json',   key:'data_cue.json',   who:'Cue'},
+  {file:'./data_other.json', key:'data_other.json', who:'その他'}
+];
+var JC = {state:'idle', per:[], errors:[], at:''};
+
+function jcStr(v){
+  return String(v == null ? '' : v).replace(/[\u200b-\u200d\ufeff]/g, '').trim();
+}
+/* 画面に出す文字はタグとして解釈されないように山カッコだけ全角化 */
+function jcText(v){
+  return jcStr(v).replace(/</g, '＜').replace(/>/g, '＞');
+}
+function jcPick(o, keys){
+  var i, v;
+  for(i = 0; i < keys.length; i++){
+    v = o[keys[i]];
+    if(v !== undefined && v !== null && jcStr(v) !== '') return v;
+  }
+  return '';
+}
+function jcDate(iso){
+  var m = String(iso == null ? '' : iso).match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+  return m ? {y:+m[1], mo:+m[2], d:+m[3], hh:+m[4], mm:+m[5]} : null;
+}
+function jcJstIso(d){
+  var t = new Date(d.getTime() + 9 * 3600e3);
+  return t.getUTCFullYear() + '-' + extPad(t.getUTCMonth() + 1) + '-' + extPad(t.getUTCDate()) +
+    'T' + extPad(t.getUTCHours()) + ':' + extPad(t.getUTCMinutes()) + ':00+09:00';
+}
+/* ISO（+09:00/Z）／数値（秒・ミリ秒）／「12/3 17:59」／「2026年12月3日 17:59」をJSTのISOへ */
+function jcDeadline(v){
+  if(v === undefined || v === null || v === '') return null;
+  if(typeof v === 'number' && isFinite(v)){
+    var d0 = new Date(v < 1e11 ? v * 1000 : v);
+    return isNaN(d0.getTime()) ? null : jcJstIso(d0);
+  }
+  var s = jcStr(v);
+  var m = s.match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2}))?\s*(Z|[+-]\d{2}:?\d{2})?$/);
+  if(m){
+    var iso = m[1] + '-' + m[2] + '-' + m[3] + 'T' + m[4] + ':' + m[5] + ':00';
+    var off = m[7];
+    if(!off || off === '+09:00' || off === '+0900') return iso + '+09:00';
+    var t = Date.parse(iso + off);
+    if(!isNaN(t)) return jcJstIso(new Date(t));
+    return iso + '+09:00';
+  }
+  var ds = extParseDates(s);
+  return ds.length ? extIso(ds[ds.length - 1]) : null;
+}
+function jcCat(v, title){
+  var raw = jcStr(v), g = raw + ' ' + jcStr(title);
+  if(/^(op|wanpi|one ?piece)$/i.test(raw)) return 'wanpi';
+  if(/^(poke|pokemon|pokeca)$/i.test(raw)) return 'poke';
+  if(/ワンピ|ONE\s*PIECE|OP-?\d{2}|麦わら|フラッグス/i.test(g)) return 'wanpi';
+  if(/ポケ|ポケモン|POK[eé]/i.test(g)) return 'poke';
+  if(/その他|other/i.test(raw)) return 'other';
+  return 'poke';
+}
+function jcPtype(v, cat, title){
+  var p = jcStr(v).toLowerCase().replace(/[\s_-]/g, '');
+  if(p === 'pokebox') return 'pokebox';
+  if(p === 'wanpibox' || p === 'opbox') return 'wanpibox';
+  if(p === 'other' || p === 'single' || p === 'supply') return 'other';
+  var isBox = /BOX|ボックス|１ＢＯＸ/i.test(jcStr(title));
+  return isBox ? (cat === 'wanpi' ? 'wanpibox' : cat === 'poke' ? 'pokebox' : 'other') : 'other';
+}
+function jcStoreIds(text, raw){
+  var out = extStoreIds(text);
+  var ids = Array.isArray(raw) ? raw : (jcStr(raw) ? jcStr(raw).split(/[\s,\u3001]+/) : []);
+  (typeof STORES !== 'undefined' ? STORES : []).forEach(function(st){
+    for(var i = 0; i < ids.length; i++){
+      if(jcStr(ids[i]) === st.id && out.indexOf(st.id) < 0) out.push(st.id);
+    }
+  });
+  return out;
+}
+function jcMarket(v, who){
+  if(v === undefined || v === null || jcStr(v) === ''){
+    return {kind:'unknown', note:'買取相場の記入なし（' + who + '追加）'};
+  }
+  if(typeof v === 'object' && !Array.isArray(v)){
+    var lo = extNum(v.low != null ? v.low : v.min != null ? v.min : v.lowPrice);
+    var hi = extNum(v.high != null ? v.high : v.max != null ? v.max : v.highPrice);
+    var kind = /^(actual|forecast|unknown)$/.test(jcStr(v.kind)) ? jcStr(v.kind) : ((lo != null || hi != null) ? 'actual' : 'unknown');
+    var note = jcText(v.note);
+    if(lo == null && hi == null) return {kind:'unknown', note: note || ('買取相場の記入なし（' + who + '追加）')};
+    if(lo == null) lo = hi;
+    if(hi == null) hi = lo;
+    if(lo > hi){ var t = lo; lo = hi; hi = t; }
+    return {low:lo, high:hi, kind:kind, note: note || ('入力値 ' + extComma(lo) + '〜' + extComma(hi) + '円（' + who + '追加・未検証）')};
+  }
+  var mk = extMarket(jcStr(v));
+  mk.note = String(mk.note || '').replace('外部追加', who + '追加');
+  return mk;
+}
+
+/* ---- 1オブジェクト → ITEMSの1件（完全形式・簡易形式のどちらも受ける） ---- */
+function jcBuildItem(o, who){
+  if(!o || typeof o !== 'object' || Array.isArray(o)) return {skip:'オブジェクト以外'};
+  var title = jcText(jcPick(o, ['title','name','商品名','タイトル','summary'])).replace(/\s+/g, ' ');
+  if(!title) return {skip:'タイトルが空'};
+
+  var cat = jcCat(jcPick(o, ['cat','category','genre','ジャンル','作品']), title);
+  var ptype = jcPtype(jcPick(o, ['ptype','productType','種類']), cat, title);
+
+  var area = jcText(jcPick(o, ['pref','area','place','region','where','areaLabel','種別','エリア','地域','受取']))
+    .replace(/\s+/g, ' ');
+  var kindRaw = jcText(jcPick(o, ['kind','受取方法'])).toLowerCase();
+  var pickup = jcText(jcPick(o, ['pickup','引き取り'])).toLowerCase();
+  var kind;
+  if(/^(store|shop)$/.test(kindRaw) || /店頭|店舗|実店舗/.test(kindRaw)) kind = 'store';
+  else if(/^(online|net|web)$/.test(kindRaw) || /通販|オンライン|ネット|郵送|配送|宅配/.test(kindRaw)) kind = 'online';
+  else if(/店頭受取|店頭|店舗|実店舗/.test(area)) kind = 'store';
+  else if(/通販|通信販売|オンライン|ネット|郵送|宅配|配送|全国/.test(area)) kind = 'online';
+  else kind = area ? 'store' : 'online';
+  var pickupStore = kind === 'online' && (/^(store|shop)$/.test(pickup) || /店頭|店舗/.test(pickup));
+
+  var pref;
+  if(/通販|通信販売|オンライン|ネット/i.test(area)) pref = '通販';
+  else if(!area) pref = '通販';
+  else if(/全国/.test(area)) pref = '全国';
+  else if(/大分/.test(area)) pref = '大分';
+  else pref = area.slice(0, 20);
+
+  var storeIds = (kind === 'store' || pickupStore)
+    ? jcStoreIds(area, o.storeIds != null ? o.storeIds : o.storeId) : [];
+
+  var msrp = extNum(jcPick(o, ['msrp','定価','retail','listPrice']));
+  if(msrp == null && jcPick(o, ['price','価格','販売価格'])) msrp = extNum(jcPick(o, ['price','価格','販売価格']));
+  var deadline = jcDeadline(jcPick(o, ['deadline','deadlineAt','endsAt','end','closesAt','締切','期限']));
+  var startD = jcDeadline(jcPick(o, ['start','startsAt','starts','受付開始','periodStart']));
+  var period = jcText(jcPick(o, ['period','受付期間','期間']));
+  if(!period){
+    if(startD && deadline) period = extFmtShort(jcDate(startD)) + ' 〜 ' + extFmtShort(jcDate(deadline));
+    else if(deadline) period = '〜 ' + extFmtShort(jcDate(deadline));
+    else if(startD) period = extFmtShort(jcDate(startD)) + ' 〜 期限の記載なし';
+    else period = '〜 期限の記載なし';
+  }
+
+  var urlRaw = jcPick(o, ['url','link','applyUrl','href','応募URL','応募リンク']);
+  var url = '';
+  if(urlRaw){
+    var token = String(urlRaw).match(/https?:\/\/[^\s<>"']+/i);
+    token = token ? token[0] : jcStr(urlRaw).split(/[\s\u3000]+/)[0];
+    if(token && /\w/.test(token)) url = /^[a-z][a-z0-9+.-]*:\/\//i.test(token) ? token : 'https://' + token.replace(/^\/+/, '');
+  }
+
+  var condRaw = jcText(jcPick(o, ['cond','conditions','condition','条件','応募条件']));
+  var noteRaw = jcText(jcPick(o, ['note','memo','remark','備考','補足','メモ']));
+  var needsMember = (o.needsMember != null) ? !!o.needsMember
+                   : (o.member != null ? !!o.member
+                   : (condRaw ? /会員|登録|アカウント|購入履歴|履歴|フォロー|フォロワー|ID|メンバー|アプリ/i.test(condRaw) : true));
+  var memberNote = jcText(jcPick(o, ['memberNote','会員条件'])) ||
+    (condRaw ? (needsMember ? condRaw : '') : '会員登録・購入履歴の要否は未記入（応募ページで確認）');
+
+  var source = jcText(jcPick(o, ['source','addedBy','added_by','投稿者','追加元','出所'])).replace(/\s+/g, ' ').slice(0, 40);
+  var addedBy = source || who;
+  var ukey = extUrlKey(url), ntitle = extNormTitle(title);
+  var id = jcStr(o.id) || ('json-' + extHash(ukey + '|' + ntitle + '|' + who));
+  var foundIso = jcDeadline(jcPick(o, ['foundAt','addedAt','created_at','createdAt','発見日時']));
+
+  return {
+    id: id,
+    json: true,
+    extUrl: ukey,
+    extTitle: ntitle,
+    addedBy: addedBy,
+    storeIds: storeIds,
+    kind: kind,
+    cat: cat,
+    ptype: ptype,
+    pref: pref,
+    title: title,
+    msrp: msrp,
+    price: jcText(jcPick(o, ['price','価格','販売価格'])) ||
+      (msrp != null ? '定価 ' + extComma(msrp) + '円（' + who + 'のJSON）' : '定価の記載なし（応募ページで確認）'),
+    market: jcMarket(jcPick(o, ['market','buyback','buyBack','marketPrice','買取','買取相場']), who),
+    period: period,
+    deadline: deadline,
+    announce: jcText(jcPick(o, ['announce','結果発表','resultAt'])) || '未定（応募ページで確認）',
+    buy: jcText(jcPick(o, ['buy','購入方法','purchase'])) ||
+      (kind === 'online' ? '当選メールの案内に従って購入・配送' : '当選した店頭で購入'),
+    method: jcText(jcPick(o, ['method','応募方法','apply'])) || '応募ページから応募',
+    cond: condRaw || '条件の記載なし（応募ページで確認）',
+    needsMember: needsMember,
+    memberNote: memberNote,
+    url: url,
+    urlLabel: jcText(jcPick(o, ['urlLabel'])) || '🎟️ 応募ページへ',
+    xUrl: jcStr(jcPick(o, ['xUrl','x_url'])),
+    xLabel: jcText(jcPick(o, ['xLabel'])) || '𝕏 ポスト',
+    note: who + 'のJSONから自動追加' + (source ? '。追加元: ' + source : '') +
+      (condRaw ? '' : '。条件が未記入なので応募ページで確認してください') + (noteRaw ? '。' + noteRaw : ''),
+    foundAt: foundIso || new Date().toISOString(),
+    startsLater: o.startsLater === true ? true : false,
+    pickup: pickupStore ? 'store' : (o.pickup != null ? jcStr(o.pickup) : '')
+  };
+}
+
+/* ---- 取り込み（重複は埋め込みの詳しいデータを優先） ---- */
+function jcMergeList(list, who){
+  var stat = {added:0, skipped:0, invalid:0};
+  if(!list || !list.length) return stat;
+  var seen = extSeenIndex();
+  for(var i = 0; i < list.length; i++){
+    var it = null;
+    try { it = jcBuildItem(list[i], who); } catch(e){ it = {skip:'読み取りエラー'}; }
+    if(!it || it.skip){ stat.invalid++; continue; }
+    if(extIsDup(it, seen)){ stat.skipped++; continue; }
+    ITEMS.push(it); extSeenAdd(it, seen); stat.added++;
+  }
+  return stat;
+}
+
+/* ---- JSONの読み取り（配列／{items:[]}／JSONL／空ファイル） ---- */
+function jcParse(text){
+  var s = String(text == null ? '' : text).replace(/^\uFEFF/, '').trim();
+  if(!s) return {list:[], empty:true};
+  var data = null;
+  try { data = JSON.parse(s); }
+  catch(e){
+    var lines = s.split(/\r?\n/).filter(function(l){ return /\S/.test(l); });
+    var arr = [];
+    try {
+      for(var i = 0; i < lines.length; i++) arr.push(JSON.parse(lines[i]));
+      data = arr;
+    } catch(e2){ throw new Error('JSONの書式エラー'); }
+  }
+  if(data && !Array.isArray(data)){
+    if(Array.isArray(data.items)) data = data.items;
+    else if(Array.isArray(data.data)) data = data.data;
+    else if(data.title || data.name) data = [data];
+    else data = [];
+  }
+  return {list: Array.isArray(data) ? data : []};
+}
+function jcTotals(){
+  var t = {added:0, skipped:0, invalid:0, items:0};
+  JC.per.forEach(function(p){
+    if(p.error) return;
+    t.added += p.added || 0; t.skipped += p.skipped || 0;
+    t.invalid += p.invalid || 0; t.items += p.n || 0;
+  });
+  return t;
+}
+function jcStatusLine(){
+  if(JC.state === 'idle') return '';
+  if(JC.state === 'loading') return ' ／ 📥 AI別JSON 読み込み中…';
+  var t = jcTotals();
+  if(JC.state === 'ok'){
+    return ' ／ 📥 AI別JSON' + (t.added ? 'から ' + t.added + '件追加' : 'は追加なし') +
+      (t.skipped ? '（重複' + t.skipped + '件は除外）' : '');
+  }
+  if(JC.state === 'partial') return ' ／ ⚠ AI別JSONの一部を読めません（' + JC.errors.length + 'ファイル）';
+  return ' ／ ⚠ AI別JSONを読めません（埋め込みの' + ITEMS.length + '件で表示中）';
+}
+function jcLoad(){
+  if(typeof fetch !== 'function'){
+    JC.state = 'error'; JC.errors = ['fetch非対応']; JC.per = [];
+    renderAll(); return;
+  }
+  JC.state = 'loading'; JC.per = []; JC.errors = [];
+  renderAll();
+  var jobs = JC_FILES.map(function(src){
+    return fetch(src.file, {cache:'no-store'}).then(function(res){
+      if(!res.ok) throw new Error('HTTP ' + res.status);
+      return res.text();
+    }).then(function(text){
+      var p = jcParse(text);
+      if(p.empty){
+        JC.per.push({file:src.key, who:src.who, n:0, added:0, skipped:0, invalid:0, note:'空ファイル（中身がありません）'});
+        return;
+      }
+      var stat = jcMergeList(p.list, src.who);
+      JC.per.push({file:src.key, who:src.who, n:p.list.length, added:stat.added, skipped:stat.skipped, invalid:stat.invalid});
+    }).catch(function(err){
+      var msg = (err && err.message) ? err.message : '取得できませんでした';
+      JC.errors.push(src.key + '：' + msg);
+      JC.per.push({file:src.key, who:src.who, error:msg});
+    });
+  });
+  Promise.all(jobs).then(function(){
+    var okN = JC.per.filter(function(p){ return !p.error; }).length;
+    JC.state = okN === JC_FILES.length ? 'ok' : (okN ? 'partial' : 'error');
+    JC.at = new Date().toISOString();
+    renderAll();
+    var t = jcTotals();
+    if(t.added) toast('📥 AI別JSONから ' + t.added + '件を追加しました');
+  });
+}
+function jcInfoHtml(){
+  if(JC.state === 'loading') return '<b style="color:#b54708">読み込み中…</b>';
+  var t = jcTotals();
+  if(JC.state === 'ok'){
+    return '<b style="color:#08663a">✔ 3ファイル読み込み済み（' + t.added + '件追加' +
+      (t.skipped ? '・重複' + t.skipped + '件除外' : '') + (t.invalid ? '・不完全' + t.invalid + '件スキップ' : '') + '）</b>';
+  }
+  if(JC.state === 'partial') return '<b style="color:#b54708">⚠ 一部のファイルを読めません</b>';
+  if(JC.state === 'error') return '<b style="color:#b42318">⚠ どのJSONも読めません</b>（埋め込みの' + ITEMS.length + '件で表示中）';
+  return 'いまは<b>未読み込み</b>。';
+}
+function jcFileLine(p){
+  var head = '<b>' + p.file + '</b>' + (p.who ? '（' + p.who + '用）' : '') + '：';
+  if(p.error) return head + '<span style="color:#b42318">⚠ ' + p.error + '</span>';
+  if(p.note) return head + '<span style="color:#727d8c">' + p.note + '</span>';
+  if(!p.n) return head + '<span style="color:#727d8c">0件（空配列）</span>';
+  return head + p.n + '件中 <b style="color:#08663a">追加' + p.added + '</b>' +
+    (p.skipped ? '・重複' + p.skipped : '') + (p.invalid ? '・不完全' + p.invalid : '');
+}
+function renderJsonBox(){
+  var el = document.getElementById('jsonBox');
+  if(!el) return;
+  var lines = JC.per.map(function(p){ return '<li>' + jcFileLine(p) + '</li>'; }).join('');
+  if(!lines) lines = '<li>読み込み前です。</li>';
+  el.innerHTML = '<h2>📥 AI別JSON（Muse・Cue・その他）</h2>' +
+    '<p>状態：' + jcInfoHtml() + '</p>' +
+    '<ul>' + lines + '</ul>' +
+    (JC.errors.length ? '<p style="color:#b42318;font-size:10.5px">' + JC.errors.join(' ／ ') + '</p>' : '') +
+    '<p>同じフォルダの <code>data_muse.json</code>・<code>data_cue.json</code>・<code>data_other.json</code> を並列に読み込み、正規化して16件に足します。中身が <code>[]</code> でも、読めなくても、16件の表示は変わりません。</p>' +
+    '<p>書き方（1件の見本・項目名のゆれ・push手順）：<a href="./AI_SHARE_GUIDE.md">AI_SHARE_GUIDE.md</a></p>';
+}
+/* ==JSON-SHARE-END== */
 
 /* ================= 保存状態 ================= */
 const LS_KEY = 'kyushu_tcg_lottery_status_v1';
@@ -1182,7 +1526,9 @@ function cardHtml(it){
     h += '<div class="resbar"><div><div class="l">結果発表</div><div class="d">' + it.announce + '</div></div></div>';
   }
   h += moneyHtml(it);
-  if(!it.startsLater) h += '<div class="meta">締切 <b>' + dlShort(it) + '</b>' + (it.extSource ? ' ・ 📥 ' + it.extSource : '') + '</div>';
+  if(!it.startsLater) h += '<div class="meta">締切 <b>' + dlShort(it) + '</b>' +
+    (it.extSource ? ' ・ 📥 ' + it.extSource : '') +
+    (it.addedBy ? ' ・ 📥 ' + it.addedBy : '') + '</div>';
   else h += '<div class="meta">受付開始 <b>' + it.period.split('〜')[0].trim() + '</b></div>';
   if(st !== 'applied') h += '<div class="jd ' + j.cls + '">' + judgeShort(it) + '<em>' + judgeNote(it) + '</em></div>';
   h += '<div class="acts">';
@@ -1224,7 +1570,7 @@ function renderKpis(){
     var onlineN = ITEMS.filter(function(i){ return i.kind === 'online'; }).length;
     sub.innerHTML = 'ポケカ・ワンピ 全' + ITEMS.length + '件｜2026/11/30 08:50 時点｜店頭は' +
       '<a href="#rule" style="color:#0f7b6c;font-weight:700">大分県内の抽選</a>（' + storeN + '件）＋通販（' + onlineN + '件）' +
-      extStatusLine();
+      extStatusLine() + jcStatusLine();
   }
 }
 function renderTabs(){
@@ -1436,6 +1782,7 @@ function lotHtml(it, showTitle){
   h += '<dt>購入・受取</dt><dd>' + it.buy + '</dd>';
   h += '<dt>応募方法</dt><dd>' + it.method + '</dd>';
   h += '<dt>応募条件</dt><dd>' + it.cond + '</dd>';
+  if(it.addedBy || it.extSource) h += '<dt>追加元</dt><dd>📥 ' + (it.addedBy || it.extSource) + '</dd>';
   h += '<dt>会員/履歴</dt><dd>' + (it.needsMember ? '🔒 ' + it.memberNote : '✅ 会員登録・購入履歴は不要') + '</dd>';
   h += '</dl>';
   if(it.note) h += '<div class="foot-note">※ ' + it.note + '</div>';
@@ -1620,7 +1967,7 @@ function renderPanels(){
   else if(state.tab === 'deadline'){ renderDeadlineList(); }
 }
 function renderAll(){
-  renderKpis(); renderTabs(); renderPanels(); renderExtBox();
+  renderKpis(); renderTabs(); renderPanels(); renderExtBox(); renderJsonBox();
 }
 
 /* ================= 操作 ================= */
@@ -1724,6 +2071,7 @@ function syncChips(){
 syncChips();
 renderAll();
 extLoad();
+jsonLoad();
 })();
 
 </script>
