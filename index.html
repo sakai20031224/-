@@ -1010,7 +1010,8 @@ function judge(it){
     return {key:'ship', label:'📦 通販（移動不要）', cls:'ship', reason:reason};
   }
   const nr = nearest(it);
-  if(!nr) return {key:'ship', label:'📦 通販', cls:'ship', reason:'受取店舗の指定なし。'};
+  if(!nr) return {key:'nogeo', label:'🏙 店頭（受取店が未登録）', cls:'ship',
+    reason:'受取店がこのマップの店舗リストに未登録なので、移動距離と交通費は計算していません。応募ページで受取店を確認してから判断してください。'};
   const t = nr.s.driveMin, c = tripCost(nr.s), fc = fullCost(nr.s);
   const p = profitBase(it);
   const ap = areaProfit(areasOf(it));
@@ -1041,7 +1042,7 @@ function judgeNote(it){
     return pr ? '移動不要・差額' + signed(pr.low) + '〜' + signed(pr.high) + '円' : '移動不要・相場は要確認';
   }
   const nr = nearest(it);
-  if(!nr) return '';
+  if(!nr) return it.kind === 'store' ? '受取店が未登録・応募ページで確認' : '';
   const p = profitBase(it);
   if(p == null) return '相場未確認';
   const ap = areaProfit(areasOf(it));
@@ -1122,7 +1123,10 @@ function oitaHintHtml(){
 function whereHtml(it){
   const st = storeOf(it);
   const nr = nearest(it);
-  if(!st.length) return '<div class="st"><b>通販・オンライン</b>（全国から応募／自宅に届く）</div>';
+  if(!st.length){
+    if(it.kind === 'store') return '<div class="st"><b>店頭受取</b>（' + (it.pref || '受取店') + '・受取店は各応募ページで確認）</div>';
+    return '<div class="st"><b>通販・オンライン</b>（全国から応募／自宅に届く）</div>';
+  }
   const names = st.length > 1 ? st[0].name + ' ほか' + (st.length-1) + '店' : st[0].name;
   let h = '<div class="st"><b>' + names + '</b>' + (st.length > 1 ? '（1店だけ選んで応募）' : '') + '</div>';
   h += '<div class="st">🏠 ' + kmText(distKm(HOME, st[0])) + ' ・ 🚗 片道' + minText(st[0].driveMin) +
@@ -1140,6 +1144,7 @@ function moneyHtml(it){
   return h;
 }
 function judgeShort(it){
+  if(it.kind === 'store' && !nearest(it)) return '🏙 店頭（距離未計算）';
   const k = judge(it).key;
   if(k === 'go') return '🟢 行く価値あり';
   if(k === 'maybe') return '🟡 ついでなら';
@@ -1318,7 +1323,8 @@ function renderDeadlineList(){
       const j = judge(it), st = getStatus(it.id);
       const d = it.deadline ? new Date(it.deadline) : null;
       const hh = d ? String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') : '—';
-      const stName = storeOf(it).length ? (storeOf(it)[0].area + '・' + storeOf(it)[0].name) : '通販・オンライン';
+      const stName = storeOf(it).length ? (storeOf(it)[0].area + '・' + storeOf(it)[0].name)
+        : (it.kind === 'store' ? (it.pref || '店頭') + '・店頭受取' : '通販・オンライン');
       return '<div class="dlrow' + (st === 'applied' ? ' done' : '') + '" data-id="' + it.id + '">' +
         '<div class="h' + (urgency(it) === 'red' ? ' r' : '') + '">' + hh + '</div>' +
         '<div class="b"><span class="t">' + it.title + '</span><span class="s">' + stName + (st === 'applied' ? ' ・ 応募済み' : '') + '</span></div>' +
@@ -1456,8 +1462,8 @@ function openItem(id){
   const st = storeOf(it), nr = nearest(it);
   let h = '';
   h += '<div class="s-name">' + it.title + '</div>';
-  h += '<div class="s-pref">' + (st.length ? st[0].pref + '県｜' + st[0].area : '通販・オンライン（全国から応募可）') + '</div>';
-  h += '<div class="s-addr">' + (st.length ? (st.length > 1 ? st.map(x => x.name + '（' + x.pref + '）').join(' / ') : st[0].name + '｜' + st[0].addr) : '自宅に届きます') + '</div>';
+  h += '<div class="s-pref">' + (st.length ? st[0].pref + '県｜' + st[0].area : (it.kind === 'store' ? (it.pref || '店頭') + '｜店頭受取' : '通販・オンライン（全国から応募可）')) + '</div>';
+  h += '<div class="s-addr">' + (st.length ? (st.length > 1 ? st.map(x => x.name + '（' + x.pref + '）').join(' / ') : st[0].name + '｜' + st[0].addr) : (it.kind === 'store' ? '受取店は各応募ページで確認' : '自宅に届きます')) + '</div>';
   h += '<div class="trip">';
   if(nr){
     h += '<span class="tchip">🏠 直線' + kmText(nr.km) + '</span>';
