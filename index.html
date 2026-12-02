@@ -332,7 +332,7 @@ footer{padding:14px 12px 30px;font-size:10px;color:var(--dim2);line-height:1.7}
 <div id="top"></div>
 <header class="hd">
   <h1>大分 トレカ抽選マップ</h1>
-  <p class="sub" id="hdSub">ポケカ・ワンピ 全13件｜2026/12/02 04:20 時点｜店頭は<a href="#rule" style="color:#0f7b6c;font-weight:700">大分県内の抽選</a>（1件）＋通販（12件）</p>
+  <p class="sub" id="hdSub">ポケカ・ワンピ 全13件｜2026/12/02 18:31 時点｜店頭は<a href="#rule" style="color:#0f7b6c;font-weight:700">大分県内の抽選</a>（1件）＋通販（12件）</p>
   <button class="key" id="openSpell" aria-label="復活の呪文">🔑</button>
   <div class="kpis" id="kpis">
     <div class="kpi"><b>13</b><span>掲載</span></div>
@@ -345,7 +345,7 @@ footer{padding:14px 12px 30px;font-size:10px;color:var(--dim2);line-height:1.7}
 <div class="sticky only-js">
   <nav class="tabbar"><button class="tab on" data-tab="map">🗺️ 大分マップ</button><button class="tab" data-tab="online">📦 通販</button><button class="tab" data-tab="applied">✅ 応募済み<span class="n">1</span></button><button class="tab" data-tab="deadline">📅 締切<span class="n">14</span></button><button class="tab" data-tab="info">⚖️ 基準</button></nav>
   <div class="fbar">
-    <div class="frow"><button class="chip on" data-f="cat" data-v="all">すべて</button><button class="chip" data-f="cat" data-v="poke">ポケカ</button><button class="chip" data-f="cat" data-v="wanpi">ワンピ</button><span style="flex:0 0 6px"></span><button class="chip on" data-f="st" data-v="active">📋 すべて</button><button class="chip" data-f="st" data-v="todo">🎯 応募</button><button class="chip" data-f="st" data-v="applied">✅ 応募済み</button><button class="chip" data-f="st" data-v="skipped">🚫 見送り</button></div>
+    <div class="frow"><button class="chip on" data-f="cat" data-v="all">すべて</button><button class="chip" data-f="cat" data-v="poke">ポケカ</button><button class="chip" data-f="cat" data-v="wanpi">ワンピ</button><span style="flex:0 0 6px"></span><button class="chip" data-f="st" data-v="active">📋 すべて</button><button class="chip on" data-f="st" data-v="todo">🎯 応募</button><button class="chip" data-f="st" data-v="applied">✅ 応募済み</button><button class="chip" data-f="st" data-v="skipped">🚫 見送り</button></div>
     <div class="frow fix"><span class="flab">並び</span><div class="scrollx"><button class="chip on" data-f="sort" data-v="deadline">締切順</button><button class="chip" data-f="sort" data-v="distance">近い順</button><button class="chip" data-f="sort" data-v="profit">💰差額順</button><button class="chip" data-f="sort" data-v="new">🆕新着</button></div><button class="chip" id="moreBtn">絞り込み ▾</button></div>
     <div class="fmore" id="fmore"><div class="frow"><span class="flab">判定</span><button class="chip on" data-f="verdict" data-v="all">すべて</button><button class="chip" data-f="verdict" data-v="go">🟢 行く価値</button><button class="chip" data-f="verdict" data-v="maybe">🟡 ついで</button><button class="chip" data-f="verdict" data-v="no">🔴 見送り</button><button class="chip" data-f="verdict" data-v="ship">📦 通販</button></div><div class="frow"><span class="flab">受取</span><button class="chip on" data-f="kind" data-v="all">すべて</button><button class="chip" data-f="kind" data-v="store">🏙 大分の店頭</button><button class="chip" data-f="kind" data-v="online">📦 通販</button></div><div class="frow"><span class="flab">種類</span><button class="chip on" data-f="ptype" data-v="all">すべて</button><button class="chip" data-f="ptype" data-v="pokebox">ポケカBOX</button><button class="chip" data-f="ptype" data-v="wanpibox">ワンピBOX</button><button class="chip" data-f="ptype" data-v="other">その他</button></div><div class="frow"><span class="flab">条件</span><button class="chip on" data-f="cond" data-v="all">すべて</button><button class="chip" data-f="cond" data-v="none">会員・履歴 不要</button><button class="chip" data-f="cond" data-v="need">会員・履歴 必要</button></div><div class="frow"><span class="flab">締切</span><button class="chip on" data-f="when" data-v="all">すべて</button><button class="chip" data-f="when" data-v="today">本日締切</button><button class="chip" data-f="when" data-v="3days">3日以内</button></div></div>
   </div>
@@ -486,7 +486,7 @@ const OITA_HINT = {"url": "https://torecabiyori.com/chusen/area/oita/"};
 
 const S = {};
 STORES.forEach(function(s){ S[s.id] = s; });
-const DATA_AT = new Date('2026-12-02T04:20:00+09:00');
+const DATA_AT = new Date('2026-12-02T18:31:00+09:00');
 
 /* ============================================================
    📥 外部CSV（Googleフォーム → スプレッドシート）自動読み込み
@@ -1401,7 +1401,7 @@ function judgeNote(it){
 
 /* ================= 絞り込み状態 ================= */
 const state = {tab:'map', cat:'all', verdict:'all', kind:'all', ptype:'all',
-  cond:'all', when:'all', sort:'deadline', st:'active', picked:null};
+  cond:'all', when:'all', sort:'deadline', st:'todo', picked:null};
 
 function passesCore(it){
   if(state.cat !== 'all' && it.cat !== state.cat) return false;
@@ -1568,7 +1568,7 @@ function renderKpis(){
   if(sub){
     var storeN = ITEMS.filter(function(i){ return i.kind === 'store'; }).length;
     var onlineN = ITEMS.filter(function(i){ return i.kind === 'online'; }).length;
-    sub.innerHTML = 'ポケカ・ワンピ 全' + ITEMS.length + '件｜2026/12/02 04:20 時点｜店頭は' +
+    sub.innerHTML = 'ポケカ・ワンピ 全' + ITEMS.length + '件｜2026/12/02 18:31 時点｜店頭は' +
       '<a href="#rule" style="color:#0f7b6c;font-weight:700">大分県内の抽選</a>（' + storeN + '件）＋通販（' + onlineN + '件）' +
       extStatusLine() + jcStatusLine();
   }
