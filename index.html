@@ -138,6 +138,8 @@ html.nojs .card{cursor:auto}
 .tg.ap{background:#e2f5ea;color:#08663a;border-color:#bfe9d2}
 .tg.sk{background:#f5f6f8;color:#8b95a3;border-color:#e6e9ee}
 .tg.other{background:#eef1f5;color:#475467;border-color:#e3e7ec}
+.tg.alcohol{background:#f8e8f1;color:#8b285d;border-color:#edcfe0}
+.tg.console{background:#e8ecfa;color:#34408a;border-color:#cdd4f2}
 .dl{margin-left:auto;font-size:11px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
 .dl.red{color:var(--red)} .dl.amber{color:var(--amber)} .dl.blue{color:var(--blue)}
 .dl.violet{color:var(--violet)} .dl.gray{color:var(--dim2)}
@@ -346,6 +348,7 @@ footer{padding:14px 12px 30px;font-size:10px;color:var(--dim2);line-height:1.7}
   <nav class="tabbar"><button class="tab on" data-tab="map">🗺️ 大分マップ</button><button class="tab" data-tab="online">📦 通販</button><button class="tab" data-tab="applied">✅ 応募済み<span class="n">1</span></button><button class="tab" data-tab="deadline">📅 締切<span class="n">19</span></button><button class="tab" data-tab="info">⚖️ 基準</button></nav>
   <div class="fbar">
     <div class="frow"><button class="chip on" data-f="cat" data-v="all">すべて</button><button class="chip" data-f="cat" data-v="poke">ポケカ</button><button class="chip" data-f="cat" data-v="wanpi">ワンピ</button><span style="flex:0 0 6px"></span><button class="chip" data-f="st" data-v="active">📋 すべて</button><button class="chip on" data-f="st" data-v="todo">🎯 応募</button><button class="chip" data-f="st" data-v="applied">✅ 応募済み</button><button class="chip" data-f="st" data-v="skipped">🚫 見送り</button></div>
+    <div class="frow"><span class="flab">新カテゴリ</span><button class="chip" data-f="cat" data-v="alcohol">酒類</button><button class="chip" data-f="cat" data-v="console">ゲーム機</button></div>
     <div class="frow fix"><span class="flab">並び</span><div class="scrollx"><button class="chip on" data-f="sort" data-v="deadline">締切順</button><button class="chip" data-f="sort" data-v="distance">近い順</button><button class="chip" data-f="sort" data-v="profit">💰差額順</button><button class="chip" data-f="sort" data-v="new">🆕新着</button></div><button class="chip" id="moreBtn">絞り込み ▾</button></div>
     <div class="fmore" id="fmore"><div class="frow"><span class="flab">判定</span><button class="chip on" data-f="verdict" data-v="all">すべて</button><button class="chip" data-f="verdict" data-v="go">🟢 行く価値</button><button class="chip" data-f="verdict" data-v="maybe">🟡 ついで</button><button class="chip" data-f="verdict" data-v="no">🔴 見送り</button><button class="chip" data-f="verdict" data-v="ship">📦 通販</button></div><div class="frow"><span class="flab">受取</span><button class="chip on" data-f="kind" data-v="all">すべて</button><button class="chip" data-f="kind" data-v="store">🏙 大分の店頭</button><button class="chip" data-f="kind" data-v="online">📦 通販</button></div><div class="frow"><span class="flab">種類</span><button class="chip on" data-f="ptype" data-v="all">すべて</button><button class="chip" data-f="ptype" data-v="pokebox">ポケカBOX</button><button class="chip" data-f="ptype" data-v="wanpibox">ワンピBOX</button><button class="chip" data-f="ptype" data-v="other">その他</button></div><div class="frow"><span class="flab">条件</span><button class="chip on" data-f="cond" data-v="all">すべて</button><button class="chip" data-f="cond" data-v="none">会員・履歴 不要</button><button class="chip" data-f="cond" data-v="need">会員・履歴 必要</button></div><div class="frow"><span class="flab">締切</span><button class="chip on" data-f="when" data-v="all">すべて</button><button class="chip" data-f="when" data-v="today">本日締切</button><button class="chip" data-f="when" data-v="3days">3日以内</button></div></div>
   </div>
@@ -701,10 +704,7 @@ function extBuildItem(cells, map){
   if(!urlToken || !/\w/.test(urlToken)) return {skip:'応募URLを読めない'};
   var url = /^[a-z][a-z0-9+.-]*:\/\//i.test(urlToken) ? urlToken : 'https://' + urlToken.replace(/^\/+/, '');
 
-  var g = cell('cat') + ' ' + title;
-  var cat = /ワンピ|ONE\s*PIECE|OP-?\d{2}|麦わら|フラッグス/i.test(g) ? 'wanpi'
-          : /ポケ|ポケモン|POK[eé]/i.test(g) ? 'poke'
-          : /その他|other/i.test(cell('cat')) ? 'other' : 'poke';
+  var cat = jcCat(cell('cat'), title);
   var isBox = /BOX|ボックス|１ＢＯＸ/i.test(title);
   var ptype = isBox ? (cat === 'wanpi' ? 'wanpibox' : cat === 'poke' ? 'pokebox' : 'other') : 'other';
 
@@ -985,12 +985,36 @@ function jcDeadline(v){
 }
 function jcCat(v, title){
   var raw = jcStr(v), g = raw + ' ' + jcStr(title);
+  var key = raw.toLowerCase().replace(/[\s_-]/g, '');
+  if(/^(alcohol|liquor|sake|spirits|酒類|お酒|酒|焼酎|日本酒)$/.test(key)) return 'alcohol';
+  if(/^(console|game|gaming|gameconsole|ps5|playstation|ゲーム機)$/.test(key)) return 'console';
   if(/^(op|wanpi|one ?piece)$/i.test(raw)) return 'wanpi';
   if(/^(poke|pokemon|pokeca)$/i.test(raw)) return 'poke';
   if(/ワンピ|ONE\s*PIECE|OP-?\d{2}|麦わら|フラッグス/i.test(g)) return 'wanpi';
   if(/ポケ|ポケモン|POK[eé]/i.test(g)) return 'poke';
+  if(/酒類|日本酒|焼酎|ウイスキー|ウィスキー|ワイン|森伊蔵|山崎|白州|響/i.test(g)) return 'alcohol';
+  if(/PS5|PlayStation\s*5|ゲーム機/i.test(g)) return 'console';
   if(/その他|other/i.test(raw)) return 'other';
   return 'poke';
+}
+function qualifiedNonTcg(it){
+  if(!it || !['alcohol','console'].includes(it.cat)) return null;
+  var q = it.resaleCheck;
+  if(!q || typeof q !== 'object' || Array.isArray(q)) return null;
+  var netProfit = extNum(q.netProfit), netReturnPct = extNum(q.netReturnPct);
+  var seen = Object.create(null), buyers = [];
+  (Array.isArray(q.buyers) ? q.buyers : []).forEach(function(b){
+    if(!b || typeof b !== 'object' || Array.isArray(b)) return;
+    var name = jcStr(b.name).trim(), url = jcStr(b.url).trim(), price = extNum(b.price);
+    if(!name || !/^https?:\/\/[^\s"'<>]+$/i.test(url) || price == null || price <= 0 || b.public !== true || b.reputable !== true) return;
+    var key = name.toLowerCase();
+    if(seen[key]) return;
+    seen[key] = true;
+    buyers.push({name:name, url:url, price:price});
+  });
+  if(netProfit == null || netProfit < 5000 || netReturnPct == null || netReturnPct < 10 ||
+     q.lowLiquidationRisk !== true || buyers.length < 2) return null;
+  return {netProfit:netProfit, netReturnPct:netReturnPct, buyers:buyers};
 }
 function jcPtype(v, cat, title){
   var p = jcStr(v).toLowerCase().replace(/[\s_-]/g, '');
@@ -1111,6 +1135,7 @@ function jcBuildItem(o, who){
     price: jcText(jcPick(o, ['price','価格','販売価格'])) ||
       (msrp != null ? '定価 ' + extComma(msrp) + '円（' + who + 'のJSON）' : '定価の記載なし（応募ページで確認）'),
     market: jcMarket(jcPick(o, ['market','buyback','buyBack','marketPrice','買取','買取相場']), who),
+    resaleCheck: jcPick(o, ['resaleCheck','nonTcgResale']) || null,
     period: period,
     deadline: deadline,
     announce: jcText(jcPick(o, ['announce','結果発表','resultAt'])) || '未定（応募ページで確認）',
@@ -1253,6 +1278,8 @@ function renderJsonBox(){
     '<ul>' + lines + '</ul>' +
     (JC.errors.length ? '<p style="color:#b42318;font-size:10.5px">' + JC.errors.join(' ／ ') + '</p>' : '') +
     '<p>同じフォルダの <code>data_muse.json</code>・<code>data_cue.json</code>・<code>data_other.json</code> を並列に読み込み、正規化して16件に足します。中身が <code>[]</code> でも、読めなくても、16件の表示は変わりません。</p>' +
+    '<p>酒類・ゲーム機は <code>cat: alcohol</code>／<code>cat: console</code> と確認情報が必要です。手数料・送料差引後の純利益5,000円以上・利益率10%以上、低い換金リスク、2社以上の信頼できる業者の公開買取価格（社名・URL・価格）を確認できる項目だけ表示します。</p>' +
+    '<p>業者ごとに <code>public: true</code> と <code>reputable: true</code> の両方が必要です。データ未確認の項目は、抽選済み・応募済みの欄にも表示されません。</p>' +
     '<p>書き方（1件の見本・項目名のゆれ・push手順）：<a href="./AI_SHARE_GUIDE.md">AI_SHARE_GUIDE.md</a></p>';
 }
 /* ==JSON-SHARE-END== */
@@ -1367,6 +1394,8 @@ function profitRange(it){
   return {low: m.low - it.msrp, high: m.high - it.msrp};
 }
 function profitBase(it){
+  const resale = qualifiedNonTcg(it);
+  if(resale) return resale.netProfit;
   const m = it.market;
   if(!m || m.kind === 'unknown' || it.msrp == null) return null;
   if(m.kind === 'forecast') return m.low - it.msrp;
@@ -1391,12 +1420,15 @@ function areaProfit(areas){
 /* 判定：{key,label,reason,cls} */
 function judge(it){
   if(it.kind === 'online'){
+    const resale = qualifiedNonTcg(it);
     const pr = profitRange(it);
     if(it.pickup === 'store'){
       return {key:'ship', label:'📦 ネット応募（受取は店頭）', cls:'ship',
         reason:'応募はアプリ・ネットで完結。受取は最寄りの対象店なので、当選したときだけ取りに行けばOK。'};
     }
-    const reason = pr
+    const reason = resale
+      ? '複数店の公開買取価格を基にした想定純利益（手数料・送料差引後）の下限は ' + signed(resale.netProfit) + '円。'
+      : pr
       ? '移動不要・送料のみ。差額 ' + signed(pr.low) + '〜' + signed(pr.high) + '円が見込めれば応募するだけでOK。'
       : '移動不要。相場は要確認だが、応募の手間だけ。';
     return {key:'ship', label:'📦 通販（移動不要）', cls:'ship', reason:reason};
@@ -1467,7 +1499,7 @@ function isDrawOpen(it){
 }
 function isMapEligible(it){
   if(MAP_DUPLICATE_IDS.has(it.id)) return false;
-  if(!['poke','wanpi','op'].includes(it.cat) && !MAP_ALLOWED_OTHER_IDS.has(it.id)) return false;
+  if(!['poke','wanpi','op'].includes(it.cat) && !MAP_ALLOWED_OTHER_IDS.has(it.id) && !qualifiedNonTcg(it)) return false;
   if(itemChannel(it) === 'store'){
     var stores = storeOf(it);
     var local = stores.some(function(x){ return /大分/.test(x.pref || ''); });
@@ -1530,7 +1562,7 @@ function sortItems(a,b){
 }
 function mapSet(){ return currentMapItems().filter(it => passesCore(it) && statusOk(it) && itemChannel(it) === 'store' && storeOf(it).length > 0).sort(sortItems); }
 function onlineSet(){ return currentMapItems().filter(it => passesCore(it) && statusOk(it) && itemChannel(it) === 'online').sort(sortItems); }
-function appliedSet(){ return ITEMS.filter(it => !MAP_DUPLICATE_IDS.has(it.id) && passesCore(it) && getStatus(it.id) === 'applied').sort((a,b) => dlKey(a) - dlKey(b)); }
+function appliedSet(){ return ITEMS.filter(it => isMapEligible(it) && passesCore(it) && getStatus(it.id) === 'applied').sort((a,b) => dlKey(a) - dlKey(b)); }
 function deadlineSet(){
   return currentMapItems().filter(function(it){
     var d = applicationDeadline(it);
@@ -1564,12 +1596,33 @@ function whereHtml(it){
 function moneyHtml(it){
   const m = it.market || {kind:'unknown'};
   const pr = profitRange(it);
+  const resale = qualifiedNonTcg(it);
+  const resalePrices = resale ? resale.buyers.map(function(b){ return b.price; }) : [];
+  const resaleMarket = resalePrices.length
+    ? yen(Math.min.apply(null, resalePrices)) + (Math.min.apply(null, resalePrices) === Math.max.apply(null, resalePrices) ? '' : '〜' + yen(Math.max.apply(null, resalePrices))) + '円'
+    : '—';
   let h = '<div class="mn">';
   h += '<span>定価 <b>' + (it.msrp != null ? yen(it.msrp) + '円' : '—') + '</b></span>';
-  h += '<span>買取 <b>' + (m.kind === 'unknown' ? '—' : marketText(it)) + '</b>' + (m.kind === 'forecast' ? ' <span style="font-size:9px;color:#8a5a00">予想</span>' : '') + '</span>';
-  if(pr) h += '<span>差額 <b class="df' + (pr.high < 0 ? ' m' : '') + '">' + signed(pr.low) + '〜' + signed(pr.high) + '</b></span>';
+  h += '<span>買取 <b>' + (m.kind === 'unknown' ? resaleMarket : marketText(it)) + '</b>' + (m.kind === 'forecast' ? ' <span style="font-size:9px;color:#8a5a00">予想</span>' : '') + '</span>';
+  if(resale){
+    h += '<span>想定純利益（下限）<b class="df">' + signed(resale.netProfit) + '円</b></span>';
+    h += '<span>利益率（下限）<b>' + resale.netReturnPct + '%</b></span>';
+  } else if(pr) h += '<span>差額 <b class="df' + (pr.high < 0 ? ' m' : '') + '">' + signed(pr.low) + '〜' + signed(pr.high) + '</b></span>';
   h += '</div>';
   return h;
+}
+function htmlEsc(v){
+  return String(v == null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function resaleEvidenceHtml(it){
+  const resale = qualifiedNonTcg(it);
+  if(!resale) return '';
+  const links = resale.buyers.map(function(b){
+    return '<a href="' + htmlEsc(b.url) + '" target="_blank" rel="noopener">' +
+      htmlEsc(b.name) + ' ' + yen(b.price) + '円</a>';
+  }).join(' ・ ');
+  return '<div class="meta">公開買取価格の根拠（2店以上）：' + links + '</div>';
 }
 function judgeShort(it){
   if(it.kind === 'store' && !nearest(it)) return '🏙 店頭（距離未計算）';
@@ -1597,7 +1650,7 @@ function cardHtml(it){
   let h = '<article class="card' + (st === 'applied' ? ' applied' : '') + (st === 'skipped' ? ' skipped' : '') + '" data-id="' + it.id + '">';
   h += '<div class="crow">';
   if(isNew(it)) h += '<span class="tg new">🆕 新着</span>';
-  var ct = it.cat === 'poke' ? ['poke','ポケカ'] : (it.cat === 'wanpi' || it.cat === 'op') ? ['wanpi','ワンピ'] : ['other','その他'];
+  var ct = it.cat === 'poke' ? ['poke','ポケカ'] : (it.cat === 'wanpi' || it.cat === 'op') ? ['wanpi','ワンピ'] : it.cat === 'alcohol' ? ['alcohol','酒類'] : it.cat === 'console' ? ['console','ゲーム機'] : ['other','その他'];
   h += '<span class="tg ' + ct[0] + '">' + ct[1] + '</span>';
   if(isBox) h += '<span class="tg box">BOX</span>';
   h += '<span class="tg kind">' + itemChannelLabel(it) + '</span>';
@@ -1611,6 +1664,7 @@ function cardHtml(it){
     h += '<div class="resbar"><div><div class="l">結果発表</div><div class="d">' + it.announce + '</div></div></div>';
   }
   h += moneyHtml(it);
+  h += resaleEvidenceHtml(it);
   if(!it.startsLater) h += '<div class="meta">締切 <b>' + dlShort(it) + '</b>' +
     (it.extSource ? ' ・ 📥 ' + it.extSource : '') +
     (it.addedBy ? ' ・ 📥 ' + it.addedBy : '') + '</div>';
