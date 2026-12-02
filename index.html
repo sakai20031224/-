@@ -1674,7 +1674,7 @@ function renderDeadlineList(){
       return '<div class="dlrow' + (st === 'applied' ? ' done' : '') + '" data-id="' + it.id + '">' +
         '<div class="h' + (urgency(it) === 'red' ? ' r' : '') + '">' + hh + '</div>' +
         '<div class="b"><span class="t">' + it.title + '</span><span class="s">' + stName + (st === 'applied' ? ' ・ 応募済み' : '') + '</span></div>' +
-        '<div class="a ' + j.cls + '">' + judgeShort(it).replace(/^[^ ]+ /, '') + '</div></div>';
+        '<div class="a ' + (st === 'applied' ? 'go' : st === 'skipped' ? 'no' : j.cls) + '">' + (st === 'applied' ? '応募済み' : st === 'skipped' ? '見送り' : judgeShort(it).replace(/^[^ ]+ /, '')) + '</div></div>';
     }).join('');
   });
   if(!h) h = '<div class="empty">これから締切の抽選はありません（絞り込みを確認してください）。</div>';
