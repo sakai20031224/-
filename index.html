@@ -1175,7 +1175,9 @@ function jcBuildItem(o, who){
 }
 
 function jcMergeVerifiedDuplicate(target, supplement){
-  if(!target || !supplement || target.id !== supplement.id || !supplement.verificationNote || !qualifiedNonTcg(supplement)) return false;
+  if(!target || !supplement || !supplement.verificationNote || !qualifiedNonTcg(supplement)) return false;
+  var aliasId = typeof MAP_DUPLICATE_STATUS_ALIASES !== 'undefined' ? MAP_DUPLICATE_STATUS_ALIASES[supplement.id] : '';
+  if(target.id !== supplement.id && target.id !== aliasId) return false;
   target.resaleCheck = supplement.resaleCheck;
   target.cat = supplement.cat;
   target.ptype = supplement.ptype;
@@ -1198,17 +1200,23 @@ function jcMergeList(list, who){
     var it = null;
     try { it = jcBuildItem(list[i], who); } catch(e){ it = {skip:'読み取りエラー'}; }
     if(!it || it.skip){ stat.invalid++; continue; }
-    if(extIsDup(it, seen)){
-      if(it.verificationNote){
+    var merged = false;
+    if(it.verificationNote && qualifiedNonTcg(it)){
+      var canonicalId = typeof MAP_DUPLICATE_STATUS_ALIASES !== 'undefined' ? MAP_DUPLICATE_STATUS_ALIASES[it.id] : '';
+      var targetIds = canonicalId && canonicalId !== it.id ? [canonicalId, it.id] : [it.id];
+      for(var t = 0; t < targetIds.length && !merged; t++){
         for(var m = 0; m < ITEMS.length; m++){
-          if(ITEMS[m].id === it.id && jcMergeVerifiedDuplicate(ITEMS[m], it)){
+          if(ITEMS[m].id === targetIds[t] && jcMergeVerifiedDuplicate(ITEMS[m], it)){
             seen.urlTitle.push({u:ITEMS[m].extUrl, t:ITEMS[m].extTitle});
+            if(seen.ids) seen.ids[it.id] = 1;
+            merged = true;
             break;
           }
         }
       }
-      stat.skipped++; continue;
     }
+    if(merged){ stat.skipped++; continue; }
+    if(extIsDup(it, seen)){ stat.skipped++; continue; }
     ITEMS.push(it); extSeenAdd(it, seen); stat.added++;
   }
   return stat;
