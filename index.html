@@ -1011,11 +1011,26 @@ function qualifiedNonTcg(it){
     var key = name.toLowerCase();
     if(seen[key]) return;
     seen[key] = true;
-    buyers.push({name:name, url:url, price:price});
+    buyers.push({name:name, url:url, price:price, priceDate:jcStr(b.priceDate), condition:jcStr(b.condition)});
   });
   if(netProfit == null || netProfit < 5000 || netReturnPct == null || netReturnPct < 10 ||
      q.lowLiquidationRisk !== true || buyers.length < 2) return null;
-  return {netProfit:netProfit, netReturnPct:netReturnPct, buyers:buyers};
+  var postalSources = [];
+  (Array.isArray(q.postalSources) ? q.postalSources : []).forEach(function(s){
+    if(!s || typeof s !== 'object') return;
+    var label = jcStr(s.label).trim(), url = jcStr(s.url).trim();
+    if(label && /^https?:\/\/[^\s"'<>]+$/i.test(url)) postalSources.push({label:label, url:url});
+  });
+  var productUrl = jcStr(q.productUrl).trim();
+  if(!/^https?:\/\//i.test(productUrl)) productUrl = '';
+  return {
+    netProfit:netProfit, netReturnPct:netReturnPct, buyers:buyers,
+    checkedAt:jcStr(q.checkedAt), purchasePrice:extNum(q.purchasePrice),
+    floorPrice:extNum(q.floorPrice), costReserve:extNum(q.costReserve),
+    costNote:jcStr(q.costNote), productNote:jcStr(q.productNote), productUrl:productUrl,
+    postalNote:jcStr(q.postalNote), postalSources:postalSources,
+    riskNote:jcStr(q.riskNote), policyNote:jcStr(q.policyNote)
+  };
 }
 function jcPtype(v, cat, title){
   var p = jcStr(v).toLowerCase().replace(/[\s_-]/g, '');
@@ -1152,10 +1167,26 @@ function jcBuildItem(o, who){
     xLabel: jcText(jcPick(o, ['xLabel'])) || '𝕏 ポスト',
     note: who + 'のJSONから自動追加' + (source ? '。追加元: ' + source : '') +
       (condRaw ? '' : '。条件が未記入なので応募ページで確認してください') + (noteRaw ? '。' + noteRaw : ''),
+    verificationNote: jcText(jcPick(o, ['verificationNote','mergeNote'])),
     foundAt: foundIso || new Date().toISOString(),
     startsLater: o.startsLater === true ? true : false,
     pickup: pickupStore ? 'store' : (o.pickup != null ? jcStr(o.pickup) : '')
   };
+}
+
+function jcMergeVerifiedDuplicate(target, supplement){
+  if(!target || !supplement || target.id !== supplement.id || !supplement.verificationNote || !qualifiedNonTcg(supplement)) return false;
+  target.resaleCheck = supplement.resaleCheck;
+  target.cat = supplement.cat;
+  target.ptype = supplement.ptype;
+  if(supplement.market && supplement.market.kind !== 'unknown') target.market = supplement.market;
+  ['msrp','price','period','deadline','announce','buy','method','cond','needsMember','memberNote','url','urlLabel'].forEach(function(k){
+    if(supplement[k] !== null && supplement[k] !== undefined && supplement[k] !== '') target[k] = supplement[k];
+  });
+  target.extUrl = extUrlKey(target.url || '');
+  target.extTitle = extNormTitle(target.title || '');
+  target.note = supplement.verificationNote;
+  return true;
 }
 
 /* ---- 取り込み（重複は埋め込みの詳しいデータを優先） ---- */
@@ -1167,7 +1198,17 @@ function jcMergeList(list, who){
     var it = null;
     try { it = jcBuildItem(list[i], who); } catch(e){ it = {skip:'読み取りエラー'}; }
     if(!it || it.skip){ stat.invalid++; continue; }
-    if(extIsDup(it, seen)){ stat.skipped++; continue; }
+    if(extIsDup(it, seen)){
+      if(it.verificationNote){
+        for(var m = 0; m < ITEMS.length; m++){
+          if(ITEMS[m].id === it.id && jcMergeVerifiedDuplicate(ITEMS[m], it)){
+            seen.urlTitle.push({u:ITEMS[m].extUrl, t:ITEMS[m].extTitle});
+            break;
+          }
+        }
+      }
+      stat.skipped++; continue;
+    }
     ITEMS.push(it); extSeenAdd(it, seen); stat.added++;
   }
   return stat;
@@ -1621,9 +1662,26 @@ function resaleEvidenceHtml(it){
   if(!resale) return '';
   const links = resale.buyers.map(function(b){
     return '<a href="' + htmlEsc(b.url) + '" target="_blank" rel="noopener">' +
-      htmlEsc(b.name) + ' ' + yen(b.price) + '円</a>';
+      htmlEsc(b.name) + ' ' + yen(b.price) + '円' + (b.priceDate ? '（' + htmlEsc(b.priceDate) + '）' : '') + '</a>';
   }).join(' ・ ');
-  return '<div class="meta">公開買取価格の根拠（2店以上）：' + links + '</div>';
+  let h = '<div class="meta">公開買取価格の根拠（2店以上）：' + links + '</div>';
+  if(resale.checkedAt) h += '<div class="meta">価格確認日：' + htmlEsc(resale.checkedAt) + '</div>';
+  if(resale.purchasePrice != null && resale.floorPrice != null && resale.costReserve != null){
+    h += '<div class="meta">計算：' + yen(resale.purchasePrice) + '円購入 − 最低買取 ' + yen(resale.floorPrice) +
+      '円 − 費用予備 ' + yen(resale.costReserve) + '円 ＝ 純利益 ' + signed(resale.netProfit) + '円（利益率 ' + resale.netReturnPct + '%）</div>';
+  }
+  if(resale.costNote) h += '<div class="meta">費用前提：' + htmlEsc(resale.costNote) + '</div>';
+  if(resale.productNote) h += '<div class="meta">型番・仕様：' + htmlEsc(resale.productNote) +
+    (resale.productUrl ? ' <a href="' + htmlEsc(resale.productUrl) + '" target="_blank" rel="noopener">メーカー仕様</a>' : '') + '</div>';
+  if(resale.postalNote){
+    const postalLinks = resale.postalSources.map(function(s){
+      return '<a href="' + htmlEsc(s.url) + '" target="_blank" rel="noopener">' + htmlEsc(s.label) + '</a>';
+    }).join(' ・ ');
+    h += '<div class="meta">宅配条件：' + htmlEsc(resale.postalNote) + (postalLinks ? ' ' + postalLinks : '') + '</div>';
+  }
+  if(resale.riskNote) h += '<div class="meta"><b>価格変動リスク：</b>' + htmlEsc(resale.riskNote) + '</div>';
+  if(resale.policyNote) h += '<div class="meta"><b>主催者規約：</b>' + htmlEsc(resale.policyNote) + '</div>';
+  return h;
 }
 function judgeShort(it){
   if(it.kind === 'store' && !nearest(it)) return '🏙 店頭（距離未計算）';
@@ -1913,6 +1971,7 @@ function pickStore(sid){
 function lotHtml(it, showTitle){
   const u = effUrg(it), st = getStatus(it.id), j = judge(it), m = it.market || {kind:'unknown'};
   const pr = profitRange(it);
+  const resale = qualifiedNonTcg(it);
   let h = '<div class="lot">';
   if(showTitle !== false) h += '<div class="t">' + it.title + '</div>';
   h += '<dl class="kv">';
@@ -1921,14 +1980,15 @@ function lotHtml(it, showTitle){
   h += '<dt>結果発表</dt><dd>' + (st === 'applied' ? '📢 <b style="color:#08663a">' + it.announce + '</b>' : it.announce) + '</dd>';
   h += '<dt>定価</dt><dd>' + (it.msrp != null ? yen(it.msrp) + '円' : '—') + '</dd>';
   h += '<dt>買取相場</dt><dd>' + (m.kind === 'unknown' ? '相場未確認' : marketText(it) + (m.kind === 'forecast' ? ' <span class="chipmini a">予想</span>' : '')) + '</dd>';
-  h += '<dt>見込み差額</dt><dd>' + (pr ? '<b style="color:' + (pr.high >= 0 ? '#067647' : '#b42318') + '">' + signed(pr.low) + '〜' + signed(pr.high) + '円</b>' : '—') + '</dd>';
+  h += '<dt>' + (resale ? '見込み純利益' : '見込み差額') + '</dt><dd>' + (resale ? '<b style="color:#067647">' + signed(resale.netProfit) + '円（費用予備控除後）</b>' : (pr ? '<b style="color:' + (pr.high >= 0 ? '#067647' : '#b42318') + '">' + signed(pr.low) + '〜' + signed(pr.high) + '円</b>' : '—')) + '</dd>';
   h += '<dt>相場の根拠</dt><dd style="font-size:10.5px;color:#727d8c">' + (m.note || '—') + '</dd>';
   h += '<dt>購入・受取</dt><dd>' + it.buy + '</dd>';
   h += '<dt>応募方法</dt><dd>' + it.method + '</dd>';
   h += '<dt>応募条件</dt><dd>' + it.cond + '</dd>';
   if(it.addedBy || it.extSource) h += '<dt>追加元</dt><dd>📥 ' + (it.addedBy || it.extSource) + '</dd>';
-  h += '<dt>会員/履歴</dt><dd>' + (it.needsMember ? '🔒 ' + it.memberNote : '✅ 会員登録・購入履歴は不要') + '</dd>';
+  h += '<dt>会員/履歴</dt><dd>' + (it.memberNote ? (it.needsMember ? '🔒 ' : 'ℹ️ ') + it.memberNote : (it.needsMember ? '🔒 ' + it.cond : '✅ 会員登録・購入履歴は不要')) + '</dd>';
   h += '</dl>';
+  h += resaleEvidenceHtml(it);
   if(it.note) h += '<div class="foot-note">※ ' + it.note + '</div>';
   h += '<div class="jd ' + j.cls + ' wrap" style="margin-top:8px">' + judgeShort(it) + '<em>' + j.reason + '</em></div>';
   h += '<div class="acts">';

@@ -135,5 +135,60 @@
     "source": "Cue",
     "note": "公式商品ページで商品名、価格、応募期間、対象者、当選発表（12月中旬）、2027年1月発送予定、支払方法を確認。公式プレバンPay案内ではコンビニ・Pay-easy等のチャージ方法を確認。シュリンク状態は公式ページで未確認。",
     "foundAt": "2026-12-03T00:06:00+09:00"
+  },
+  {
+    "id": "muse-20261202-nojima-fukubukuro",
+    "title": "PS5 Pro入り福袋ほか（ノジマオンライン・2027年福袋抽選）",
+    "cat": "console",
+    "ptype": "other",
+    "kind": "online",
+    "pref": "通販",
+    "msrp": 137980,
+    "price": "No.3 PS5 Pro本体(N) 137,980円（税込・ノジマ公式）",
+    "market": {
+      "low": 231000,
+      "high": 235500,
+      "kind": "actual",
+      "note": "2026-12-03時点の公開買取価格：ホムラ235,500円（12/2 18:47）、森森235,500円（12/3）、ルデヤ231,000円（12/3 09:18）。新品未使用品の表示。"
+    },
+    "period": "12/1 15:00 〜 12/13 23:59",
+    "deadline": "2026-12-13T23:59:00+09:00",
+    "announce": "12/21頃、当選者のみ順次メール",
+    "buy": "当選後にノジマオンラインで購入手続き。お届けは2027/1/1以降順次予定。福袋注文後の返品・交換不可（初期不良除く）。",
+    "method": "ノジマ公式応募ページからフォーム応募（Nojimaアプリ不可）",
+    "cond": "日本国内在住・国内配送先。1人1回、いずれか1セットのみ。重複時は最新応募のみ有効。",
+    "needsMember": false,
+    "memberNote": "公式ページでは国内在住・国内配送先、公式サイトから応募、1人1回・1点と明記。購入履歴・会員登録・クレカ必須条件は記載なし（不要とは断定できず）。",
+    "url": "https://online.nojima.co.jp/contents/fukubukuro/",
+    "urlLabel": "🎟️ ノジマ公式応募ページ",
+    "resaleCheck": {
+      "checkedAt": "2026-12-03 09:18 JST",
+      "purchasePrice": 137980,
+      "floorPrice": 231000,
+      "costReserve": 5000,
+      "netProfit": 88020,
+      "netReturnPct": 63.79,
+      "lowLiquidationRisk": true,
+      "costNote": "送料・梱包・振込等の予備費として5,000円を控除（実費見積もりではなく、発送元と業者条件で変動）。",
+      "productNote": "ノジマ抽選ページは型番を明記せず「PS5 Pro本体(N)」。Sony公式仕様は2TB。買取各社はCFI-7000B01（JAN 4948872416320）とCFI-7100B01（JAN 4948872417075）の両方を掲載し、同額。新品未使用品価格。",
+      "productUrl": "https://www.playstation.com/ja-jp/ps5/ps5-pro/",
+      "postalNote": "宅配買取可。ホムラとルデヤは元払い。森森の着払いは新品電化製品5点・合計買取10万円等の条件があり、単品は元払いで保守計上。申込承認後の価格保証には各社の期限内発送が必要。費用予備5,000円を差引済み。",
+      "postalSources": [
+        {"label": "ホムラ宅配条件", "url": "https://kaitori-homura.com/how-to-sell"},
+        {"label": "森森郵送条件", "url": "https://www.morimori-kaitori.jp/flow/delivery/"},
+        {"label": "ルデヤ郵送FAQ", "url": "https://kaitori-rudeya.com/faq"}
+      ],
+      "riskNote": "公開価格は2026-12-03時点のスナップショットで、2027-01-01以降の到着時点の価格は保証されない。最低価格231,000円で費用予備5,000円控除後の純利益は88,020円。応募・購入・買取申込・発送前に最新価格を再確認。",
+      "policyNote": "ノジマ規約は当選権利の本人限定、第三者譲渡・換金、および転売目的の応募・購入を禁止。違反時の具体的措置は公式ページで未確認。",
+      "buyers": [
+        {"name": "買取ホムラ", "url": "https://kaitori-homura.com/products/5104?coupon=coupon01&page=81", "price": 235500, "priceDate": "2026-12-02 18:47 JST", "condition": "新品未使用品の公開買取価格・宅配対応", "public": true, "reputable": true},
+        {"name": "森森買取", "url": "https://www.morimori-kaitori.jp/search/PS5%20Pro?page=1&price-list=true", "price": 235500, "priceDate": "2026-12-03 JST", "condition": "新品未使用品の公開買取価格・宅配対応", "public": true, "reputable": true},
+        {"name": "買取ルデヤ", "url": "https://kaitori-rudeya.com/category/detail/2", "price": 231000, "priceDate": "2026-12-03 09:18 JST", "condition": "新品未使用品の公開買取価格・宅配対応", "public": true, "reputable": true}
+      ]
+    },
+    "verificationNote": "Cue確認（2026-12-03）：ノジマ公式ページでNo.3の価格・日程・国内在住/国内配送先・1人1回1点・転売目的応募購入の禁止を確認。Sony公式でPS5 Proが2TBであることを確認。買取価格は3社の公開ページで照合したが、抽選ページに型番は記載なし。",
+    "source": "Cue",
+    "note": "2026-12-03にノジマ公式福袋ページを確認。商品はPS5 Pro本体(N) 137,980円、12/21頃当選発表、2027/1/1以降順次配送。転売目的応募・購入は禁止。3社の宅配買取価格と条件を照合。価格は将来保証ではなく、受取後に要再確認。",
+    "foundAt": "2026-12-03T09:18:00+09:00"
   }
 ]
