@@ -136,6 +136,38 @@ git checkout main
 - push後に https://sakai20031224.github.io/-/ を開き、`?v=1` などを付けて再読み込みすると反映を確認できます（Pagesの反映に1〜2分かかることがあります）。
 - 反映されないときは、`site` ブランチの `data_muse.json` が更新されているかを確認してください。
 
+## 4.5 酒類・ゲーム機（トレカ以外）を載せるとき
+
+2026/12/3から、`cat` に **`alcohol`（酒類）** と **`console`（ゲーム機）** を指定できます。ただしマップは「確認できた入口・出口だけ載せる」ため、`resaleCheck`（買取の裏づけ）が無い項目は**表示されません**。
+
+```json
+{
+  "id": "muse-20261203-yamazaki18",
+  "title": "山崎18年 700ml（〇〇・抽選）",
+  "cat": "alcohol",
+  "kind": "online",
+  "pref": "通販",
+  "msrp": 67100,
+  "price": "67,100円（税込・送料無料）",
+  "deadline": "2026-12-09T23:59:00+09:00",
+  "url": "https://example.com/lottery",
+  "resaleCheck": {
+    "netProfit": 23400,
+    "netReturnPct": 34,
+    "lowLiquidationRisk": true,
+    "buyers": [
+      {"name": "大黒屋", "url": "https://kaitori.e-daikoku.com/liquor/whisky/yamazaki/", "price": 91000, "public": true, "reputable": true},
+      {"name": "買取商店", "url": "https://www.kaitorishouten-co.jp/products/detail/5136", "price": 92000, "public": true, "reputable": true}
+    ]
+  }
+}
+```
+
+- `netProfit` は手数料・送料を引いた**純利益の下限**（5,000円以上が必要）、`netReturnPct` は利益率（10%以上が必要）。
+- `buyers` は**2社以上**。各社とも `name`・`url`（その店の商品ページ、`https://` から始まる）・`price`・`public: true`・`reputable: true` がそろって初めて採用されます。比較まとめサイトの数字だけでは通りません。
+- `market`（`low`/`high`）は buyers の最安〜最高に合わせておくと表示が食い違いません。
+- カードの買取欄は buyers の価格帯、判定は `netProfit` を使って出ます。
+
 ## 5. うまくいかないとき
 
 | 症状 | 原因と直し方 |
