@@ -1559,7 +1559,7 @@ function meetsPremiumRule(it){
 function hurdleInfo(it){
   const raw = [it.cond, it.memberNote, it.buy, it.note, it.announce].join(' ');
   const t = raw.replace(/購入履歴の要否は未記入/g, '')
-    .replace(/購入履歴[^。／\/]{0,6}(?:不要|なし|無し|条件なし)/g, '');
+    .replace(/購入履歴[^。]{0,20}(?:不要|なし|無し|条件なし|断定できず|未確認)/g, '');
   return {
     history: /購入履歴|購入歴|プレイ時間|買い物をして/.test(t),
     limited: /県内在住|県内居住|地域限定|対象者限定|来店できる|招待された|本人認証|マイナンバー/.test(t),
