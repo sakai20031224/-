@@ -1,0 +1,163 @@
+import json, sys, pathlib
+import quickjs
+
+HERE = pathlib.Path(__file__).resolve().parent
+html = (HERE / 'index.html').read_text(encoding='utf-8')
+page_js = html.split('<script>')[-1].split('</script>')[0]
+
+ctx = quickjs.Context()
+ctx.set_time_limit(30)
+ctx.eval("""
+var __els = {};
+function __el(id){
+  if(!__els[id]) __els[id] = {id:id, innerHTML:'', textContent:'', value:'', className:'', style:{},
+    classList:{add:function(){},remove:function(){},toggle:function(){},contains:function(){return false}},
+    addEventListener:function(){}, appendChild:function(){}, insertBefore:function(){},
+    querySelector:function(){return __el('q')}, querySelectorAll:function(){return []},
+    dataset:{}, setAttribute:function(){}, getAttribute:function(){return ''}, firstChild:null};
+  return __els[id];
+}
+var document = {
+  documentElement:{className:''},
+  getElementById:function(id){ return __el(id); },
+  querySelectorAll:function(){ return []; },
+  querySelector:function(s){ return __el(s); },
+  addEventListener:function(){},
+  createElement:function(){ return __el('created'); }
+};
+var window = {location:{search:''}, scrollTo:function(){}, addEventListener:function(){}};
+var localStorage = {getItem:function(){return null}, setItem:function(){}, removeItem:function(){}};
+var navigator = {};
+var LOG = [];
+var console = { log: function(){ var a=[]; for(var i=0;i<arguments.length;i++){ var v=arguments[i]; a.push(typeof v==='string'?v:JSON.stringify(v)); } LOG.push(a.join(' ')); } };
+var __pass = 0, __fail = 0;
+function ok(name, cond, extra){ if(cond){ __pass++; console.log('  ok   ' + name); } else { __fail++; console.log('  FAIL ' + name + (extra===undefined?'':' -> ' + JSON.stringify(extra))); } }
+function eq(name, a, b){ ok(name, JSON.stringify(a) === JSON.stringify(b), {got:a, want:b}); }
+""")
+
+# ページ本体の IIFE を実行し、検証用に内部関数を露出させる
+inject = ("globalThis.__API = { ITEMS: ITEMS, netHand: netHand, shipInfo: shipInfo, shipFromPrice: shipFromPrice,\n"
+          "  hurdleInfo: hurdleInfo, hurdleKey: hurdleKey, hurdleText: hurdleText, netHtml: netHtml,\n"
+          "  meetsPremiumRule: meetsPremiumRule, sortItems: sortItems, state: state, cardHtml: cardHtml,\n"
+          "  qualifiedNonTcg: qualifiedNonTcg,\n"
+          "  mapSet: mapSet, onlineSet: onlineSet, kyushuSet: kyushuSet, currentMapItems: currentMapItems };\n")
+idx = page_js.rstrip().rfind('})();')
+js = page_js[:idx] + inject + page_js[idx:]
+ctx.eval("var __SRC = %s;" % json.dumps(js))
+try:
+    ctx.eval("eval(__SRC); 'loaded'")
+    print('  ok   ページのスクリプトがスタブDOM上で最後まで実行できる（renderAll/extLoad/jcLoad）')
+except Exception as e:
+    print('  FAIL ページのスクリプトが実行時に落ちる: %s' % e)
+    sys.exit(1)
+
+api = "globalThis.__API"
+
+
+def run(src):
+    return ctx.eval(src)
+
+
+def rj(expr):
+    return json.loads(ctx.eval("JSON.stringify(" + expr + ")"))
+
+
+_pass = 0
+_fail = 0
+
+
+def ok(name, cond, extra=None):
+    global _pass, _fail
+    if cond:
+        _pass += 1
+        print('  ok   ' + name)
+    else:
+        _fail += 1
+        print('  FAIL ' + name + ('' if extra is None else ' -> ' + json.dumps(extra, ensure_ascii=False)))
+
+
+def eq(name, a, b):
+    ok(name, a == b, {'got': a, 'want': b})
+
+
+print('== 実質手取り（送料の読み取り） ==')
+run("""
+var t1 = __API.shipInfo({price:'6,000円＋送料680円', msrp:6000});
+var t2 = __API.shipInfo({price:'7,200円（6,000円以上で送料無料）', msrp:7200});
+var t3 = __API.shipInfo({price:'7,200円（税込・定価）＋送料680円＝7,880円', msrp:7880});
+var t4 = __API.shipInfo({price:'1円（税込・ダメージ品）＋送料680円＝681円', msrp:681});
+var t5 = __API.shipInfo({price:'6,000円', shipping:{buy:0, sell:500, note:'買取は元払い'}});
+var t6 = __API.shipInfo({price:'定価（送料は当選後に案内）'});
+""")
+eq('送料680円を読む', rj("[t1.buy, t1.sell, t1.total]"), [680, 800, 1480])
+eq('送料無料は0円', rj("[t2.buy, t2.sell, t2.total]"), [0, 800, 800])
+eq('定価に送料込みの表記は二重に引かない（30th DMM）', rj("[t3.buy, t3.sell, t3.total]"), [0, 800, 800])
+eq('定価に送料込みの表記は二重に引かない（151 1円）', rj("[t4.buy, t4.sell, t4.total]"), [0, 800, 800])
+eq('shipping指定を優先', rj("[t5.buy, t5.sell, t5.total]"), [0, 500, 500])
+eq('記載なしは800＋800の概算', rj("[t6.buy, t6.sell, t6.total, t6.estimated]"), [800, 800, 1600, True])
+
+print('== 実質手取り（商品ごと） ==')
+run("""
+var byId = {};
+__API.ITEMS.forEach(function(x){ byId[x.id] = x; });
+""")
+# 30th ポケセン: 7,200 → 17,000〜18,000、送料無料、買取送料800
+eq('30th ポケセンは +9,700〜+10,200（12/7 16:30相場）',
+   rj("[__API.netHand(byId['pokecen-30th-dec']).low, __API.netHand(byId['pokecen-30th-dec']).high]"),
+   [9700, 10200])
+# DMM 30th: msrp7,880（送料込み）→ 17,000〜18,000
+eq('DMM 30thはnetProfit 9,820（送料の二重引きなし）',
+   rj("[__API.netHand(byId['dmm-30th-dec2026']).low, __API.netHand(byId['dmm-30th-dec2026']).high]"),
+   [9820, 9820])
+# TSUTAYA中津（店頭）: 6,000→6,500〜7,000、往復燃料1,100円
+eq('TSUTAYA中津は交通費1,100円を引いて -600〜-100',
+   rj("[__API.netHand(byId['nakatsu-hd2']).low, __API.netHand(byId['nakatsu-hd2']).high]"),
+   [-600, -100])
+# 酒（resaleCheck）は純利益をそのまま使う
+eq('山崎18年AmazonはresaleCheckの純利益23,400をそのまま使う',
+   rj("[__API.netHand(byId['amazon-yamazaki18']).low, __API.netHand(byId['amazon-yamazaki18']).high]"),
+   [23400, 23400])
+eq('PS5 Proは104,020（送料を二重に引かない）',
+   rj("[__API.netHand(byId['nojima-fuku-ps5pro']).low, __API.netHand(byId['nojima-fuku-ps5pro']).high]"),
+   [104020, 104020])
+ok('実質手取りの根拠が読める文になる', '/送料' in run("__API.netHand(byId['pokecen-30th-dec']).basis") or '差額' in run("__API.netHand(byId['pokecen-30th-dec']).basis"))
+
+print('== 掲載基準（+5,000円以上・10%以上） ==')
+eq('30th ポケセンは基準クリア', run("__API.meetsPremiumRule(byId['pokecen-30th-dec']).ok"), True)
+eq('プレミアムデッキ（Luruna）は基準割れ', run("__API.meetsPremiumRule(byId['luruna-pd30-2']).ok"), False)
+eq('ハドウシーカーAmazon招待は基準割れ', run("__API.meetsPremiumRule(byId['amazon-hd']).ok"), False)
+eq('相場未確認は判定なし', run("__API.meetsPremiumRule(byId['amazon-mega'])"), None)
+
+print('== 家電・カメラ（other）も resaleCheck で掲載できる ==')
+eq('other＋resaleCheckは採用',
+   run("__API.qualifiedNonTcg({cat:'other', resaleCheck:{netProfit:50000, netReturnPct:40, lowLiquidationRisk:true, buyers:[{name:'A',url:'https://a.example/x',price:163000,public:true,reputable:true},{name:'B',url:'https://b.example/y',price:162000,public:true,reputable:true}]}}) !== null"),
+   True)
+eq('other＋resaleCheckなしは不採用', run("__API.qualifiedNonTcg({cat:'other'})"), None)
+
+print('== 参加ハードル ==')
+eq('ノジマ福袋は誰でも（国内在住は限定にしない）', run("__API.hurdleKey(byId['nojima-fuku-ps5pro'])"), 'free')
+eq('山崎18年Amazon招待は対象限定', run("__API.hurdleKey(byId['amazon-yamazaki18'])"), 'limited')
+eq('Lurunaは購入履歴', run("__API.hurdleKey(byId['luruna-pd30-2'])"), 'history')
+eq('ポケセンは本人認証で対象限定', run("__API.hurdleKey(byId['pokecen-30th-dec'])"), 'limited')
+eq('身分証にマイナンバーカードと書いてあるだけの中津は対象限定にしない', run("__API.hurdleKey(byId['nakatsu-hd2'])"), 'member')
+eq('マイナンバーカードで本人認証なら対象限定', run("__API.hurdleKey({cond:'マイナンバーカードで本人認証済みの人のみ'})"), 'limited')
+eq('「購入履歴などの条件なし」は購入履歴にしない（DMM 151）', run("__API.hurdleKey(byId['dmm-151-1yen'])"), 'member')
+eq('「購入履歴は不要」は購入履歴にしない（Amazon招待リクエスト）', run("__API.hurdleInfo(byId['amazon-hd']).history"), False)
+eq('「購入履歴…条件は記載なし」は購入履歴にしない（MuseのPS5注記）',
+   run("__API.hurdleInfo({cond:'日本国内在住', memberNote:'購入履歴・会員登録・クレカ必須条件は記載なし（不要とは断定できず）', needsMember:false}).history"), False)
+eq('「購入履歴が必要」は購入履歴（対照）', run("__API.hurdleInfo({cond:'この店で購入履歴が必要'}).history"), True)
+eq('30thポケセンは2027年以降のお届け', run("__API.hurdleInfo(byId['pokecen-30th-dec']).later"), True)
+eq('DMM 30thは2027年配送ではない', run("__API.hurdleInfo(byId['dmm-30th-dec2026']).later"), False)
+ok('ハードルの説明文に規約の注意が出る', '転売' in run("__API.hurdleText(byId['nojima-fuku-ps5pro'])") or '誰でも' in run("__API.hurdleText(byId['nojima-fuku-ps5pro'])"))
+
+print('== 並べ替え・カード表示 ==')
+run("__API.state.sort = 'net';")
+eq('実質手取り順の先頭はPS5 Pro（104,020円）',
+   run("__API.ITEMS.slice().sort(__API.sortItems)[0].id"), 'nojima-fuku-ps5pro')
+ok('カードに実質手取りの行が出る', '実質手取り' in run("__API.cardHtml(byId['pokecen-30th-dec'])"))
+ok('基準割れのカードに注意書きが出る', '基準割れ' in run("__API.cardHtml(byId['luruna-pd30-2'])"))
+ok('カードに参加ハードルのバッジが出る', '購入履歴' in run("__API.cardHtml(byId['luruna-pd30-2'])"))
+run("__API.state.sort = 'deadline';")
+
+print('\n' + ('FAILED %d checks' % _fail if _fail else 'ALL %d checks passed' % _pass))
+sys.exit(1 if _fail else 0)
