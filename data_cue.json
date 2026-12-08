@@ -409,7 +409,11 @@
     "urlLabel": "🎟️ ファミマオンライン抽選ページ",
     "source": "Cue",
     "note": "2026-12-08 10:37 JSTに公式商品ページで価格、受付期間、当選発表、受取期間、メールマガジン条件、応募時の暫定決済・当選時注文確定および転売目的応募不可を確認。現環境からの再取得は海外アクセス制限表示。バンダイ公式商品ページは1パック240円を掲載。ファミマ掲載価格5,760円は24パック相当のBOX価格だが、公式商品仕様でBOX内パック数および外装・シュリンク状態を独立確認できず、その点は未確認。応募・購入・決済は実施していない。公式商品情報：https://www.onepiece-cardgame.com/products/op19.html　条件概要：https://nyuka-now.com/archives/97393",
-    "foundAt": "2026-12-08T10:40:00+09:00"
+    "foundAt": "2026-12-08T10:40:00+09:00",
+    "market": {
+      "kind": "unknown",
+      "note": "2026-12-08確認。OP-19は2027-02-27発売予定で未発売のため、未開封BOXの公開買取価格は確認できず（推測値なし）。買取表の掲載状況：<a href=\"https://kaitori-rudeya.com/category/detail/224\" target=\"_blank\" rel=\"noopener\">買取ルデヤ</a>・<a href=\"https://otachu-akiba.com/1gocard/buying_price/onepiecscardgame-box/\" target=\"_blank\" rel=\"noopener\">おたちゅう。秋葉原5号店</a>。<a href=\"https://akihabara-cardshop.com/op19/\" target=\"_blank\" rel=\"noopener\">発売情報</a>"
+    }
   },
   {
     "id": "cue-20261208-aeon-pokemon-3box-campaign",
@@ -432,7 +436,13 @@
     "urlLabel": "🎟️ イオンスタイルオンライン応募ページ（11時開始）",
     "source": "Cue",
     "note": "2026-12-08 10:38 JST、イオン公式ページで応募期間・価格・送料・当選発表・購入期限・配送・会員およびイオンカード条件を確認。対象は30パックセット（ムニキスゼロ5,379円、ニンジャスピナー5,379円、ハドウシーカー5,973円）。ポケモン公式の商品ページは各拡張パック1BOXを30パック入りと説明するため各1BOX相当として同一キャンペーンにまとめたが、イオン掲載は『30パックセット』表記で、外装未開封・シュリンク保証は未確認。公式規約は転売目的応募を抽選対象外とし、購入後も注文取消可能と記載。応募・購入・決済は実施していない。公式キャンペーン：https://aeonretail.com/Page/k-lottery_pokemon_set.aspx　商品情報：https://www.pokemon-card.com/ex/m3/ https://www.pokemon-card.com/ex/m4/ https://www.pokemon-card.com/ex/m7/",
-    "foundAt": "2026-12-08T10:40:00+09:00"
+    "foundAt": "2026-12-08T10:40:00+09:00",
+    "market": {
+      "low": 5800,
+      "high": 6600,
+      "kind": "actual",
+      "note": "2026-12-08確認。表示価格は商品別の公開買取額（更新時点：12/1〜12/6）。ムニキスゼロ：6,200〜6,600円（<a href=\"https://overlap.jp/archives/brands/pokeka_kaitori\" target=\"_blank\" rel=\"noopener\">オーバーラップ 12/1・6,200円</a>、<a href=\"https://sapporo-argent.com/tradingcard/\" target=\"_blank\" rel=\"noopener\">アルジャン 12/3・6,600円</a>）。ニンジャスピナー：5,800〜6,000円（<a href=\"https://shinsoku-tcg.com/yuso-kaitori/items/IAP2600002946\" target=\"_blank\" rel=\"noopener\">シンソク 12/6・5,800円</a>、<a href=\"https://kaitori-rudeya.com/product/item/6723\" target=\"_blank\" rel=\"noopener\">るで屋 12/5・6,000円</a>）。ハドウシーカー：6,000〜6,600円（<a href=\"https://kaitori-rudeya.com/product/item/7740\" target=\"_blank\" rel=\"noopener\">ルデヤ 11/30・6,000円</a>、<a href=\"https://shinsoku-tcg.com/yuso-kaitori/items/IAX2600021536\" target=\"_blank\" rel=\"noopener\">シンソク 12/6・6,600円</a>）。カード表示の5,800〜6,600円は3商品の横断レンジで、個別価格は上記参照。相場は変動。シンソクのニンジャスピナーは状態S価格でシュリンク条件の明記なし。応募商品は30パックセット表記で、抽選側のBOX外装・シュリンク保証は未確認のため参考値。"
+    }
   },
   {
     "id": "cue-20261208-iris-pokemon151",
@@ -456,7 +466,13 @@
     "urlLabel": "🎟️ アイリストレカ応募ページ（無料応募・当選後購入）",
     "source": "Cue",
     "note": "アイリストレカ公式告知 https://iris-toreca.com/announcements/296 と公式X https://x.com/IrisOripa/status/2127417385229660482、公式抽選ページ、ポケモン公式 https://www.pokemon-card.com/ex/sv2a/index.html を2026-12-08に確認。商品はポケモンカード151 BOX、当選後価格5,800円（店舗は定価と表示）。応募時は0ポイントで無料、当選者のみ代金を支払う購入権抽選。外装・シュリンク状態を本抽選個別に保証する記載は未確認。一般注意事項には未開封品にも外装やシュリンクの軽微な損傷があり得る旨。BOX内パック数も今回の商品ページでは個別確認できず。購入権の譲渡・転売・換金は禁止。応募・購入・決済は実施していない。",
-    "foundAt": "2026-12-08T10:43:00+09:00"
+    "foundAt": "2026-12-08T10:43:00+09:00",
+    "market": {
+      "low": 35000,
+      "high": 40600,
+      "kind": "actual",
+      "note": "2026-12-08確認。未開封シュリンク付きBOXの公開価格：35,000〜40,600円（<a href=\"https://kaitori-rudeya.com/product/item/3673\" target=\"_blank\" rel=\"noopener\">買取ルデヤ 12/5・35,000円</a>、<a href=\"https://www.morimori-kaitori.jp/category/2401001/product/176560\" target=\"_blank\" rel=\"noopener\">森森買取 12/5・37,500円</a>、<a href=\"https://sapporo-argent.com/tradingcard/\" target=\"_blank\" rel=\"noopener\">アルジャン 12/3・40,600円</a>）。店頭・宅配の公開買取表。価格・箱状態で変動。抽選ページは外装・シュリンクの個別保証が未確認のため、シュリンク付き査定条件と一致するかは当選後に要確認。"
+    }
   },
   {
     "id": "cue-20261208-pokepa365-soukuu-stream",
@@ -479,7 +495,13 @@
     "urlLabel": "🎟️ ポケパ365応募ページ（0pt・購入権抽選）",
     "source": "Cue",
     "note": "ポケパ365公式商品ページ https://pokepa365.com/product-details/1886、公式X https://x.com/pokepa365/status/2129827053176541511、公式ブログ https://pokepa365.com/blog/30th-celebration-oripa/、公式FAQ https://pokepa365.com/p/faq-page、ポケモン公式商品情報 https://www.pokemon-card.com/ex/rengeki/index.html を2026-12-08確認。公式ブログが蒼空ストリームBOXを定価4,950円と記載。商品ページは未開封BOXの外装に軽微な損傷があり得ると注意するが、シュリンク状態の個別保証なし。購入権方式であり応募だけでは商品は得られない。転売・譲渡禁止は購入権に関するもの。応募・購入・決済は実施していない。",
-    "foundAt": "2026-12-08T10:43:00+09:00"
+    "foundAt": "2026-12-08T10:43:00+09:00",
+    "market": {
+      "low": 135000,
+      "high": 201000,
+      "kind": "actual",
+      "note": "2026-12-08確認。シュリンク付き未開封BOXの公開価格：135,000〜201,000円（<a href=\"https://sapporo-argent.com/tradingcard/\" target=\"_blank\" rel=\"noopener\">アルジャン 12/3・201,000円</a>、<a href=\"https://www.netoff.co.jp/moetaku/detail/102123\" target=\"_blank\" rel=\"noopener\">もえたく！ 11/26・135,000円</a>）。2店で価格差が大きく、査定時の在庫・状態・申込条件により変動するため売却前に再確認。"
+    }
   },
   {
     "id": "cue-20261208-pokepa365-lost-abyss",
@@ -502,7 +524,13 @@
     "urlLabel": "🎟️ ポケパ365応募ページ（0pt・購入権抽選）",
     "source": "Cue",
     "note": "ポケパ365公式商品ページ https://pokepa365.com/product-details/1893、公式X https://x.com/pokepa365/status/2129931435515752780、公式ブログ https://pokepa365.com/blog/30th-celebration-oripa/、公式利用規約 https://pokepa365.com/terms、公式特商法表記 https://pokepa365.com/legal-info、ポケモン公式商品情報 https://www.pokemon-card.com/ex/s11/index.html を2026-12-08確認。公式ブログがロストアビスBOXを定価4,950円と記載。商品ページは未開封BOXの外装に軽微な損傷があり得ると注意するが、シュリンク状態の個別保証なし。商品ページ内で抽選結果の通知時期の説明が矛盾するため未確認。購入権方式であり応募だけでは商品は得られない。応募・購入・決済は実施していない。",
-    "foundAt": "2026-12-08T10:43:00+09:00"
+    "foundAt": "2026-12-08T10:43:00+09:00",
+    "market": {
+      "low": 39000,
+      "high": 40000,
+      "kind": "actual",
+      "note": "2026-12-08確認。シュリンク付き未開封BOXの公開価格：39,000〜40,000円（<a href=\"https://tcgpro.co.jp/box-kaitori/\" target=\"_blank\" rel=\"noopener\">トレカプロ 12/3更新・40,000円</a>、<a href=\"https://overlap.jp/archives/brands/pokeka_kaitori\" target=\"_blank\" rel=\"noopener\">オーバーラップ 12/1・39,000円</a>）。トレカプロの個別ページには11/30時点41,500円の表示もあるため、より新しい価格表の40,000円を採用。相場は変動、売却時に再確認。"
+    }
   },
   {
     "id": "cue-20261208-luruna-infernox-1206",
@@ -526,7 +554,13 @@
     "urlLabel": "🎟️ Luruna Card抽選ページ（未開封BOX）",
     "source": "Cue",
     "note": "2026-12-08確認。Luruna Card公式商品ページ https://card.luruna.jp/items/168024472 は『シュリンク付き 未開封BOX』と明記。ポケモン公式商品情報 https://www.pokemon-card.com/ex/m2/ および公式BOXページ https://www.pokemoncenter-online.com/9900000006679.html で1BOX=30パック、価格5,400円を確認。2026/12/1締切のMuse記録（商品ページ https://card.luruna.jp/items/165615393）は別応募ページ・旧キャンペーンで、今回の12/6開始募集とは期間・購入履歴条件が異なるため別募集として記録。転売禁止の記載は確認できず。応募・購入・決済は実施していない。",
-    "foundAt": "2026-12-08T10:43:00+09:00"
+    "foundAt": "2026-12-08T10:43:00+09:00",
+    "market": {
+      "low": 8000,
+      "high": 11800,
+      "kind": "actual",
+      "note": "2026-12-08確認。シュリンク付き未開封BOXの公開価格：8,000〜11,800円（<a href=\"https://www.netoff.co.jp/moetaku/detail/208788\" target=\"_blank\" rel=\"noopener\">もえたく！ 12/8・8,000円</a>、<a href=\"https://kaitori-rudeya.com/product/item/6329\" target=\"_blank\" rel=\"noopener\">買取ルデヤ 12/4・11,800円</a>）。もえたく！のまとめ売り特典加算額は除き基本価格を採用。箱状態・在庫等で変動するため売却前に要確認。"
+    }
   },
   {
     "id": "cue-20261208-luruna-30th-celebration",
@@ -550,6 +584,12 @@
     "urlLabel": "🎟️ Luruna Card抽選ページ（未開封BOX）",
     "source": "Cue",
     "note": "2026-12-08確認。Luruna Card公式商品ページ https://card.luruna.jp/items/167558822 の商品名に『シュリンク付き 未開封BOX』と明記。ポケモン公式商品情報 https://www.30th.pokemon-card.com/product/m6a で1パック360円を確認し、1BOX20パック相当7,200円は店舗が定価として表示。BASE公式抽選販売ヘルプ https://help.thebase.in/hc/ja/articles/900000576826--%E6%8A%BD%E9%81%B8%E8%B2%A9%E5%A3%B2-App-%E5%95%86%E5%93%81%E3%82%92%E6%8A%BD%E9%81%B8%E3%81%A7%E8%B2%A9%E5%A3%B2%E3%81%99%E3%82%8B%E6%B5%81%E3%82%8C%E3%82%92%E6%95%99%E3%81%88%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84 でクレジットカード以外のあと払いを確認。転売禁止の明示なし。応募・購入・決済は実施していない。",
-    "foundAt": "2026-12-08T10:43:00+09:00"
+    "foundAt": "2026-12-08T10:43:00+09:00",
+    "market": {
+      "low": 12800,
+      "high": 12800,
+      "kind": "actual",
+      "note": "2026-12-08確認。シュリンク付き未開封BOXの条件まで確認できた公開価格は1店のみ：12,800円（<a href=\"https://kaitori-rudeya.com/product/item/7373\" target=\"_blank\" rel=\"noopener\">買取ルデヤ 12/4・12,800円</a>）。2社目以降の公開価格は、対象商品の価格があってもシュリンク付き条件が明記されず同条件の相場に含めていない（<a href=\"https://www.masai-tcg.com/products/30th-celebration-box-m6a\" target=\"_blank\" rel=\"noopener\">トレカマサイ 17,700円・状態条件不明</a>、<a href=\"https://keitai-god.com/price/index.php?ci=20&amp;mi=418\" target=\"_blank\" rel=\"noopener\">ケータイゴッド 15,000円・状態条件不明</a>、<a href=\"https://toy-forest.jp/category/other/%E3%83%9D%E3%82%B1%E3%83%A2%E3%83%B3%E3%82%AB%E3%83%BC%E3%83%89/\" target=\"_blank\" rel=\"noopener\">トイフォレスト 12,000円・シュリンク条件不明</a>）。価格変動・状態査定に注意。"
+    }
   }
 ]
