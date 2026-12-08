@@ -148,6 +148,7 @@ html.nojs .card{cursor:auto}
 .tg.hd2{background:#fff1e2;color:#9a3412;border-color:#f6d9c3}
 .tg.hd3{background:#fdecea;color:#b42318;border-color:#f6cfcb}
 .tg.hd4{background:#f1eafd;color:#5b21b6;border-color:#e2d5fb}
+.tg.hd5{background:#e8eafd;color:#3730a3;border-color:#cfd3fb}
 .netline{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;margin-top:5px;padding:4px 7px;border-radius:7px;
   font-size:11px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.45}
 .netline em{font-style:normal;font-weight:500;font-size:10px;opacity:.8}
@@ -472,7 +473,7 @@ footer{padding:14px 12px 30px;font-size:10px;color:var(--dim2);line-height:1.7}
     <h2>💰 実質手取りと参加ハードル（2026/12/6追加）</h2>
     <p><span class="k">実質手取り</span>＝<b>差額（買取相場−定価）−摩擦</b>。通販は<b>購入送料＋買取送料</b>、店頭は<b>往復の交通費（燃料＋高速）</b>を引きます。送料の記載がない通販は<b>購入800円＋買取800円の概算</b>。「送料無料」は0円、「＋送料680円＝7,880円」のように定価に送料が含まれている表記は二重に引きません。酒・ゲーム機・カメラの resaleCheck は、公開買取価格から計算済みの純利益（送料・手数料差引済み）をそのまま使います。</p>
     <p><span class="k">掲載基準（プレミアム3条件）</span>：正規店・公式ショップの新品未開封で、<b>実質手取り +5,000円以上かつ入口価格の10%以上</b>。満たさない受付中案件は消さずに「基準割れ」と注記しています（応募は無料なので、ついで枠・記念枠として残す）。</p>
-    <p><span class="k">参加ハードル</span>：🟢 誰でも／🔵 無料の会員登録のみ／🟠 購入履歴が必要／🔴 対象者限定・本人認証。⏳ はお届けが2027年以降。カード上部のバッジと、絞り込みの「参加ハードル」で分かれます。</p>
+    <p><span class="k">参加ハードル</span>：🟢 誰でも／🔵 無料の会員登録のみ／🟠 購入履歴条件あり／🔴 対象者限定・本人認証。明記された💳クレジットカード必須条件は独立したバッジで表示し、未確認・不要・優先条件は必須扱いしません。⏳ はお届けが2027年以降です。</p>
     <p><span class="k">基準割れ（2026/12/6 08:45時点の受付中）</span>：30thプレミアムデッキ（Luruna・ポケセン）実質+2,800〜+4,000円／ハドウシーカー Amazon招待 −1,100〜−800円／TSUTAYA中津 −600〜−100円／イオン九州ウイスキー +400〜+1,900円／オレタン天神 REACH THE GOD −2,460〜−1,560円。<b>どれも応募は無料</b>で、買うのは当選後だけです。</p>
   </div>
   <div class="ibox" id="jsonBox"></div>
@@ -1555,16 +1556,57 @@ function meetsPremiumRule(it){
   const pct = base ? (n.low / base) * 100 : null;
   return {net:n, ok:n.low >= 5000 && (pct == null || pct >= 10), pct:pct};
 }
-/* 参加ハードル：cond / memberNote / buy / note / announce から判定 */
+/* 参加ハードル：条件文を節ごとに読み、必須・優先・未確認を分ける */
+function conditionClauses(it, fields){
+  const out = [];
+  fields.forEach(function(key){
+    String(it[key] == null ? '' : it[key]).split(/[。！？!?;；\n\r]+/).forEach(function(part){
+      if(part.trim()) out.push(part.trim());
+    });
+  });
+  return out;
+}
+function hasPurchaseHistoryRequirement(it){
+  const clauses = conditionClauses(it, ['cond','memberNote','buy','note','announce']);
+  const mention = /購入履歴|購入歴|購入実績|購入した履歴|購入者/;
+  const negative = /(?:購入履歴|購入歴|購入実績|購入者)[^。]{0,40}(?:不要|なし|無し|未確認|未記入|未記載|記載なし|確認できず|確認できない|不明|必須ではない|必須条件ではない|応募必須条件ではない|応募必須ではない|必要ではない|応募条件ではない|条件なし|限定ではない)|(?:要否|条件|要件)[^。]{0,15}(?:未確認|未記入|未記載|記載なし|確認できず|不明)/;
+  const positive = /(?:購入履歴|購入歴|購入実績|購入した履歴|購入者).{0,35}(?:必須|必要|限定|条件|1回以上|[0-9,]+円以上|購入済み|ある方|ある人)|(?:必須|必要|限定).{0,20}(?:購入履歴|購入歴|購入実績|購入者)|購入した履歴がある/;
+  for(let i=0;i<clauses.length;i++){
+    const s = clauses[i];
+    if(!mention.test(s) || negative.test(s)) continue;
+    if(/本商品[^。]{0,30}(?:未購入者のみ|購入済み.{0,12}対象外|購入した人.{0,12}(?:応募)?対象外|購入者.{0,12}(?:応募)?対象外)/.test(s)) continue;
+    if(/(?:購入履歴条件|購入履歴).{0,35}(?:落選|抽選)|(?:落選|抽選).{0,35}(?:本商品未購入|購入履歴条件)/.test(s)) continue;
+    if(/(?:購入履歴|購入歴|購入実績).{0,40}(?:優先|優遇)/.test(s) && !/(?:必須|必要|購入者限定)/.test(s)) continue;
+    if(positive.test(s)) return true;
+  }
+  return false;
+}
+function hasHistoryPriority(it){
+  return conditionClauses(it, ['cond','memberNote','buy','note','announce'])
+    .some(function(s){ return /(?:購入履歴|購入歴|購入実績).{0,40}(?:優先|優遇)/.test(s); });
+}
+function hasCreditCardRequirement(it){
+  const clauses = conditionClauses(it, ['cond','memberNote','buy','note']);
+  const mention = /クレジットカード|クレカ|イオンカード|イオンマーク付き.{0,8}カード/;
+  const negative = /(?:クレジットカード|クレカ|イオンカード|イオンマーク付き.{0,8}カード|カード決済)[^。]{0,40}(?:必須ではない|必須ではなく|必要ではない|必要ではなく|不要|未確認|未記載|記載なし|確認できず|確認できない|不明|選択可|選べる|任意)|カード必須(?:要件)?[^。]{0,30}(?:未確認|未記載|記載なし|確認できず|不明)/;
+  const positive = /(?:クレジットカード|クレカ|イオンカード|イオンマーク付き.{0,8}カード)(?:は|が|を)?(?:必須|必要|のみ|限定|以外不可|必ず)|(?:クレジットカード|クレカ|イオンカード|イオンマーク付き.{0,8}カード).{0,8}(?:で決済必須|での決済が必須|決済が必要|決済のみ)|(?:必須|必要).{0,12}(?:クレジットカード|クレカ|イオンカード)/;
+  for(let i=0;i<clauses.length;i++){
+    const s = clauses[i];
+    if(mention.test(s) && !negative.test(s) && positive.test(s)) return true;
+  }
+  return false;
+}
 function hurdleInfo(it){
   const raw = [it.cond, it.memberNote, it.buy, it.note, it.announce].join(' ');
-  const t = raw.replace(/購入履歴の要否は未記入/g, '')
-    .replace(/購入履歴[^。]{0,20}(?:不要|なし|無し|条件なし|断定できず|未確認)/g, '');
+  const history = hasPurchaseHistoryRequirement(it);
+  const historyPriority = !history && hasHistoryPriority(it);
   return {
-    history: /購入履歴|購入歴|プレイ時間|買い物をして/.test(t),
-    limited: /県内在住|県内居住|地域限定|対象者限定|来店できる|招待された|本人認証/.test(t),
+    history: history,
+    historyPriority: historyPriority,
+    cardRequired: hasCreditCardRequirement(it),
+    limited: /県内在住|県内居住|地域限定|対象者限定|来店できる|招待された|本人認証/.test(raw),
     later: /2027\s*[年\/]/.test([it.announce, it.buy, it.note].join(' ')),
-    resaleBan: /転売(?:目的)?[^。]{0,40}禁止|転売・購入禁止|転売禁止/.test(t),
+    resaleBan: /転売(?:目的)?[^。]{0,40}禁止|転売・購入禁止|転売禁止/.test(raw),
     member: !!it.needsMember
   };
 }
@@ -1580,15 +1622,22 @@ function hurdleTagHtml(it){
   let out = '';
   if(k === 'free') out += '<span class="tg hd0">🟢 誰でも</span>';
   else if(k === 'member') out += '<span class="tg hd1">🔵 会員登録のみ</span>';
-  else if(k === 'history') out += '<span class="tg hd2">🟠 購入履歴</span>';
+  else if(k === 'history') out += '<span class="tg hd2">🟠 購入履歴条件</span>';
   else out += '<span class="tg hd3">🔴 対象限定</span>';
+  if(h.history && k !== 'history') out += '<span class="tg hd2">🟠 購入履歴条件</span>';
+  if(h.cardRequired) out += '<span class="tg hd5">💳 クレジットカード必須</span>';
   if(h.later) out += '<span class="tg hd4">⏳ 2027年〜</span>';
   return out;
 }
 function hurdleText(it){
   const h = hurdleInfo(it), k = hurdleKey(it);
   const parts = [];
-  parts.push(k === 'free' ? '🟢 誰でも応募可' : k === 'member' ? '🔵 無料の会員登録のみ' : k === 'history' ? '🟠 購入履歴が必要' : '🔴 対象者限定・本人認証');
+  if(h.limited) parts.push('🔴 対象者限定・本人認証');
+  if(h.history) parts.push('🟠 購入履歴条件あり');
+  if(h.member) parts.push('🔵 会員登録が必要');
+  if(h.cardRequired) parts.push('💳 クレジットカード必須');
+  if(h.historyPriority) parts.push('🟡 購入履歴のある人は応募で優先（必須ではない）');
+  if(!parts.length) parts.push(k === 'member' ? '🔵 無料の会員登録のみ' : '🟢 誰でも応募可');
   if(h.later) parts.push('⏳ お届けが2027年以降');
   if(h.resaleBan) parts.push('⛔ 規約で転売目的の応募・購入を禁止');
   return parts.join(' ／ ');
@@ -1819,7 +1868,7 @@ function passesCore(it){
   if(state.hurdle !== 'all'){
     const hk = hurdleKey(it), hh = hurdleInfo(it);
     if(state.hurdle === 'free' && hk !== 'free' && hk !== 'member') return false;
-    if(state.hurdle === 'history' && hk !== 'history') return false;
+    if(state.hurdle === 'history' && !hh.history) return false;
     if(state.hurdle === 'limited' && hk !== 'limited') return false;
     if(state.hurdle === 'later' && !hh.later) return false;
   }
