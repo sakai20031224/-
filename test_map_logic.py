@@ -117,6 +117,18 @@ eq('TSUTAYA中津は交通費1,100円を引いて -600〜-100',
 eq('山崎18年AmazonはresaleCheckの純利益23,400をそのまま使う',
    rj("[__API.netHand(byId['amazon-yamazaki18']).low, __API.netHand(byId['amazon-yamazaki18']).high]"),
    [23400, 23400])
+# 12/9 X横断調査で追加した3件（OP-13・ブラックボルト・インフェルノX）
+eq('OP-13 ドラゴンスターは +8,920（送料1,000＋800・中央値なら+5,920）',
+   rj("[__API.netHand(byId['other-20261209-dorasuta-op13']).low, __API.netHand(byId['other-20261209-dorasuta-op13']).high]"),
+   [8920, 8920])
+eq('ブラックボルト 福福トレカは +13,900（中央値なら+12,200）',
+   rj("[__API.netHand(byId['other-20261209-fukufuku-blackbolt']).low, __API.netHand(byId['other-20261209-fukufuku-blackbolt']).high]"),
+   [13900, 13900])
+eq('Luruna インフェルノXは +9,200（中央値なら+6,700）',
+   rj("[__API.netHand(byId['other-20261209-luruna-infernox']).low, __API.netHand(byId['other-20261209-luruna-infernox']).high]"),
+   [9200, 9200])
+ok('OP-13・ブラックボルト・インフェルノX は基準クリア',
+   run("['other-20261209-dorasuta-op13','other-20261209-fukufuku-blackbolt','other-20261209-luruna-infernox'].every(function(i){ return __API.meetsPremiumRule(byId[i]) && __API.meetsPremiumRule(byId[i]).ok; })"))
 eq('PS5 Proは104,020（送料を二重に引かない）',
    rj("[__API.netHand(byId['nojima-fuku-ps5pro']).low, __API.netHand(byId['nojima-fuku-ps5pro']).high]"),
    [104020, 104020])
