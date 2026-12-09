@@ -118,20 +118,26 @@ eq('山崎18年AmazonはresaleCheckの純利益23,400をそのまま使う',
    rj("[__API.netHand(byId['amazon-yamazaki18']).low, __API.netHand(byId['amazon-yamazaki18']).high]"),
    [23400, 23400])
 # 12/9 X横断調査で追加した3件（OP-13・ブラックボルト・インフェルノX）
-eq('OP-13 ドラゴンスターは +8,920（送料1,000＋800・中央値なら+5,920）',
+eq('OP-13 ドラゴンスターは +9,420（送料1,000＋800・中央値なら+5,920）',
    rj("[__API.netHand(byId['other-20261209-dorasuta-op13']).low, __API.netHand(byId['other-20261209-dorasuta-op13']).high]"),
-   [8920, 8920])
-eq('ブラックボルト 福福トレカは +13,900（中央値なら+12,200）',
+   [9420, 9420])
+eq('ブラックボルト 福福トレカは +13,700（中央値なら+12,200）',
    rj("[__API.netHand(byId['other-20261209-fukufuku-blackbolt']).low, __API.netHand(byId['other-20261209-fukufuku-blackbolt']).high]"),
-   [13900, 13900])
+   [13700, 13700])
 eq('Luruna インフェルノXは +9,200（中央値なら+6,700）',
    rj("[__API.netHand(byId['other-20261209-luruna-infernox']).low, __API.netHand(byId['other-20261209-luruna-infernox']).high]"),
    [9200, 9200])
+eq('イトーヨーカドー山崎18年は +13,440（箱なし買取82,000・送料660＋800）',
+   rj("[__API.netHand(byId['itoyokado-yamazaki18']).low, __API.netHand(byId['itoyokado-yamazaki18']).high]"),
+   [13440, 13440])
+ok('イトーヨーカドー山崎18年は基準クリア（+5,000・10%以上）',
+   run("__API.meetsPremiumRule(byId['itoyokado-yamazaki18']) && __API.meetsPremiumRule(byId['itoyokado-yamazaki18']).ok"))
+eq('イトーヨーカドー山崎18年は購入履歴ハードル', run("__API.hurdleKey(byId['itoyokado-yamazaki18'])"), 'history')
 ok('OP-13・ブラックボルト・インフェルノX は基準クリア',
    run("['other-20261209-dorasuta-op13','other-20261209-fukufuku-blackbolt','other-20261209-luruna-infernox'].every(function(i){ return __API.meetsPremiumRule(byId[i]) && __API.meetsPremiumRule(byId[i]).ok; })"))
-eq('PS5 Proは104,020（送料を二重に引かない）',
+eq('PS5 Proは104,520（送料を二重に引かない）',
    rj("[__API.netHand(byId['nojima-fuku-ps5pro']).low, __API.netHand(byId['nojima-fuku-ps5pro']).high]"),
-   [104020, 104020])
+   [104520, 104520])
 ok('実質手取りの根拠が読める文になる', '/送料' in run("__API.netHand(byId['pokecen-30th-dec']).basis") or '差額' in run("__API.netHand(byId['pokecen-30th-dec']).basis"))
 
 print('== 掲載基準（+5,000円以上・10%以上） ==')
