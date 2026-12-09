@@ -121,15 +121,15 @@ eq('山崎18年AmazonはresaleCheckの純利益23,400をそのまま使う',
 eq('OP-13 ドラゴンスターは +9,420（送料1,000＋800・中央値なら+5,920）',
    rj("[__API.netHand(byId['other-20261209-dorasuta-op13']).low, __API.netHand(byId['other-20261209-dorasuta-op13']).high]"),
    [9420, 9420])
-eq('ブラックボルト 福福トレカは +13,700（中央値なら+12,200）',
+eq('ブラックボルト 福福トレカは +14,200（中央値19,300なら+12,000）',
    rj("[__API.netHand(byId['other-20261209-fukufuku-blackbolt']).low, __API.netHand(byId['other-20261209-fukufuku-blackbolt']).high]"),
-   [13700, 13700])
+   [14200, 14200])
 eq('Luruna インフェルノXは +9,200（中央値なら+6,700）',
    rj("[__API.netHand(byId['other-20261209-luruna-infernox']).low, __API.netHand(byId['other-20261209-luruna-infernox']).high]"),
    [9200, 9200])
-eq('イトーヨーカドー山崎18年は +13,440（箱なし買取82,000・送料660＋800）',
+eq('イトーヨーカドー山崎18年は +12,440（箱なし買取81,000・送料660＋800）',
    rj("[__API.netHand(byId['itoyokado-yamazaki18']).low, __API.netHand(byId['itoyokado-yamazaki18']).high]"),
-   [13440, 13440])
+   [12440, 12440])
 ok('イトーヨーカドー山崎18年は基準クリア（+5,000・10%以上）',
    run("__API.meetsPremiumRule(byId['itoyokado-yamazaki18']) && __API.meetsPremiumRule(byId['itoyokado-yamazaki18']).ok"))
 eq('イトーヨーカドー山崎18年は購入履歴ハードル', run("__API.hurdleKey(byId['itoyokado-yamazaki18'])"), 'history')
