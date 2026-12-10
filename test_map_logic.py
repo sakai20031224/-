@@ -121,9 +121,9 @@ eq('山崎18年AmazonはresaleCheckの純利益23,400をそのまま使う',
 eq('OP-13 ドラゴンスターは +9,420（送料1,000＋800・中央値なら+5,920）',
    rj("[__API.netHand(byId['other-20261209-dorasuta-op13']).low, __API.netHand(byId['other-20261209-dorasuta-op13']).high]"),
    [9420, 9420])
-eq('ブラックボルト 福福トレカは +14,200（中央値19,300なら+12,000）',
+eq('ブラックボルト 福福トレカは +13,700（12/11 買取21,000・中央値19,300なら+12,000）',
    rj("[__API.netHand(byId['other-20261209-fukufuku-blackbolt']).low, __API.netHand(byId['other-20261209-fukufuku-blackbolt']).high]"),
-   [14200, 14200])
+   [13700, 13700])
 eq('Luruna インフェルノXは +9,200（中央値なら+6,700）',
    rj("[__API.netHand(byId['other-20261209-luruna-infernox']).low, __API.netHand(byId['other-20261209-luruna-infernox']).high]"),
    [9200, 9200])
@@ -133,6 +133,26 @@ eq('イトーヨーカドー山崎18年は +12,440（箱なし買取81,000・送
 ok('イトーヨーカドー山崎18年は基準クリア（+5,000・10%以上）',
    run("__API.meetsPremiumRule(byId['itoyokado-yamazaki18']) && __API.meetsPremiumRule(byId['itoyokado-yamazaki18']).ok"))
 eq('イトーヨーカドー山崎18年は購入履歴ハードル', run("__API.hurdleKey(byId['itoyokado-yamazaki18'])"), 'history')
+# 12/11 08:00回で追加した4件（Amazon 30th招待・ガンギ テラスタルフェスex・DANDAN 151・DANDAN VSTARユニバース）
+eq('Amazon 30th招待販売は +11,484（7,216円・送料無料・買取19,500）',
+   rj("[__API.netHand(byId['amazon-30th-invite']).low, __API.netHand(byId['amazon-30th-invite']).high]"),
+   [11484, 11484])
+eq('Amazon 30th招待販売は招待制の対象限定', run("__API.hurdleKey(byId['amazon-30th-invite'])"), 'limited')
+eq('ガンギ テラスタルフェスexは +9,500（5,500＋送料700＋買取送料800・買取16,500）',
+   rj("[__API.netHand(byId['other-20261211-gangi-terrastal']).low, __API.netHand(byId['other-20261211-gangi-terrastal']).high]"),
+   [9500, 9500])
+eq('ガンギ テラスタルフェスexは会員登録のみ', run("__API.hurdleKey(byId['other-20261211-gangi-terrastal'])"), 'member')
+eq('DANDAN 151は +37,100（5,800＋送料800＋買取送料800・買取44,500）',
+   rj("[__API.netHand(byId['other-20261211-dandan-151']).low, __API.netHand(byId['other-20261211-dandan-151']).high]"),
+   [37100, 37100])
+eq('DANDAN VSTARユニバースは +17,900（5,500＋800＋800・買取25,000）',
+   rj("[__API.netHand(byId['other-20261211-dandan-vstar']).low, __API.netHand(byId['other-20261211-dandan-vstar']).high]"),
+   [17900, 17900])
+eq('DANDAN 2件は購入履歴＋クレカ条件',
+   rj("[__API.hurdleKey(byId['other-20261211-dandan-151']), __API.hurdleKey(byId['other-20261211-dandan-vstar'])]"),
+   ['history', 'history'])
+ok('12/11追加4件はすべて基準クリア（+5,000円・10%以上）',
+   run("['amazon-30th-invite','other-20261211-gangi-terrastal','other-20261211-dandan-151','other-20261211-dandan-vstar'].every(function(i){ var m=__API.meetsPremiumRule(byId[i]); return m && m.ok; })"))
 ok('OP-13・ブラックボルト・インフェルノX は基準クリア',
    run("['other-20261209-dorasuta-op13','other-20261209-fukufuku-blackbolt','other-20261209-luruna-infernox'].every(function(i){ return __API.meetsPremiumRule(byId[i]) && __API.meetsPremiumRule(byId[i]).ok; })"))
 eq('PS5 Proは106,520（送料を二重に引かない・12/10 16:00の買取247,000）',
@@ -144,6 +164,13 @@ eq('30th BOX 19,500円での手取り（楽天ブックス 11,484／Luruna 10,84
 ok('30th BOXの受付中3件は12/10 16:00の買取19,500円でも基準クリア',
    run("['rakuten-30th-dec2026','luruna-30th-2','cherumo-30th-set'].every(function(i){ var m=__API.meetsPremiumRule(byId[i]); return m && m.ok; })"))
 _ext = {x['id']: x for x in json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))}
+eq('data_other.json: 12/11追加4件の実質手取り（Amazon 11,484／ガンギ 9,500／151 37,100／VSTAR 17,900）',
+   [_ext['amazon-30th-invite']['netProfit'], _ext['other-20261211-gangi-terrastal']['netProfit'],
+    _ext['other-20261211-dandan-151']['netProfit'], _ext['other-20261211-dandan-vstar']['netProfit']],
+   [11484, 9500, 37100, 17900])
+eq('data_other.json: ブラックボルトは 21,000円で netProfit 13,700', 
+   [_ext['other-20261209-fukufuku-blackbolt']['market']['high'], _ext['other-20261209-fukufuku-blackbolt']['netProfit']],
+   [21000, 13700])
 eq('data_other.json: 30th BOXの買取19,500円で DANDAN 10,500／しまむら 11,000、市場は18,400〜19,500',
    [_ext['other-20261207-dandan-30th']['netProfit'], _ext['other-20261208-shimamura-30th']['netProfit'],
     _ext['other-20261207-dandan-30th']['market']['low'], _ext['other-20261207-dandan-30th']['market']['high']],
