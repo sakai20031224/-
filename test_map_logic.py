@@ -135,9 +135,19 @@ ok('イトーヨーカドー山崎18年は基準クリア（+5,000・10%以上�
 eq('イトーヨーカドー山崎18年は購入履歴ハードル', run("__API.hurdleKey(byId['itoyokado-yamazaki18'])"), 'history')
 ok('OP-13・ブラックボルト・インフェルノX は基準クリア',
    run("['other-20261209-dorasuta-op13','other-20261209-fukufuku-blackbolt','other-20261209-luruna-infernox'].every(function(i){ return __API.meetsPremiumRule(byId[i]) && __API.meetsPremiumRule(byId[i]).ok; })"))
-eq('PS5 Proは104,520（送料を二重に引かない）',
+eq('PS5 Proは106,520（送料を二重に引かない・12/10 16:00の買取247,000）',
    rj("[__API.netHand(byId['nojima-fuku-ps5pro']).low, __API.netHand(byId['nojima-fuku-ps5pro']).high]"),
-   [104520, 104520])
+   [106520, 106520])
+eq('30th BOX 19,500円での手取り（楽天ブックス 11,484／Luruna 10,840／チェルモ 17,000）',
+   rj("[__API.netHand(byId['rakuten-30th-dec2026']).low, __API.netHand(byId['luruna-30th-2']).low, __API.netHand(byId['cherumo-30th-set']).low]"),
+   [11484, 10840, 17000])
+ok('30th BOXの受付中3件は12/10 16:00の買取19,500円でも基準クリア',
+   run("['rakuten-30th-dec2026','luruna-30th-2','cherumo-30th-set'].every(function(i){ var m=__API.meetsPremiumRule(byId[i]); return m && m.ok; })"))
+_ext = {x['id']: x for x in json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))}
+eq('data_other.json: 30th BOXの買取19,500円で DANDAN 10,500／しまむら 11,000、市場は18,400〜19,500',
+   [_ext['other-20261207-dandan-30th']['netProfit'], _ext['other-20261208-shimamura-30th']['netProfit'],
+    _ext['other-20261207-dandan-30th']['market']['low'], _ext['other-20261207-dandan-30th']['market']['high']],
+   [10500, 11000, 18400, 19500])
 ok('実質手取りの根拠が読める文になる', '/送料' in run("__API.netHand(byId['pokecen-30th-dec']).basis") or '差額' in run("__API.netHand(byId['pokecen-30th-dec']).basis"))
 
 print('== 掲載基準（+5,000円以上・10%以上） ==')
@@ -170,7 +180,7 @@ ok('ハードルの説明文に規約の注意が出る', '転売' in run("__API
 
 print('== 並べ替え・カード表示 ==')
 run("__API.state.sort = 'net';")
-eq('実質手取り順の先頭はPS5 Pro（104,020円）',
+eq('実質手取り順の先頭はPS5 Pro（106,520円）',
    run("__API.ITEMS.slice().sort(__API.sortItems)[0].id"), 'nojima-fuku-ps5pro')
 ok('カードに実質手取りの行が出る', '実質手取り' in run("__API.cardHtml(byId['pokecen-30th-dec'])"))
 ok('基準割れのカードに注意書きが出る', '基準割れ' in run("__API.cardHtml(byId['luruna-pd30-2'])"))
