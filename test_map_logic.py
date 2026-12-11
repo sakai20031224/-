@@ -121,9 +121,9 @@ eq('山崎18年AmazonはresaleCheckの純利益23,400をそのまま使う',
 eq('OP-13 ドラゴンスターは +9,420（送料1,000＋800・中央値なら+5,920）',
    rj("[__API.netHand(byId['other-20261209-dorasuta-op13']).low, __API.netHand(byId['other-20261209-dorasuta-op13']).high]"),
    [9420, 9420])
-eq('ブラックボルト 福福トレカは +13,700（12/11 買取21,000・中央値19,300なら+12,000）',
+eq('ブラックボルト 福福トレカは +14,500（12/11 16:00 買取21,800・中央値19,300なら+12,000）',
    rj("[__API.netHand(byId['other-20261209-fukufuku-blackbolt']).low, __API.netHand(byId['other-20261209-fukufuku-blackbolt']).high]"),
-   [13700, 13700])
+   [14500, 14500])
 eq('Luruna インフェルノXは +9,200（中央値なら+6,700）',
    rj("[__API.netHand(byId['other-20261209-luruna-infernox']).low, __API.netHand(byId['other-20261209-luruna-infernox']).high]"),
    [9200, 9200])
@@ -134,9 +134,9 @@ ok('イトーヨーカドー山崎18年は基準クリア（+5,000・10%以上�
    run("__API.meetsPremiumRule(byId['itoyokado-yamazaki18']) && __API.meetsPremiumRule(byId['itoyokado-yamazaki18']).ok"))
 eq('イトーヨーカドー山崎18年は購入履歴ハードル', run("__API.hurdleKey(byId['itoyokado-yamazaki18'])"), 'history')
 # 12/11 08:00回で追加した4件（Amazon 30th招待・ガンギ テラスタルフェスex・DANDAN 151・DANDAN VSTARユニバース）
-eq('Amazon 30th招待販売は +11,484（7,216円・送料無料・買取19,500）',
+eq('Amazon 30th招待販売は +11,584（7,216円・送料無料・買取19,600）',
    rj("[__API.netHand(byId['amazon-30th-invite']).low, __API.netHand(byId['amazon-30th-invite']).high]"),
-   [11484, 11484])
+   [11584, 11584])
 eq('Amazon 30th招待販売は招待制の対象限定', run("__API.hurdleKey(byId['amazon-30th-invite'])"), 'limited')
 eq('ガンギ テラスタルフェスexは +9,500（5,500＋送料700＋買取送料800・買取16,500）',
    rj("[__API.netHand(byId['other-20261211-gangi-terrastal']).low, __API.netHand(byId['other-20261211-gangi-terrastal']).high]"),
@@ -155,26 +155,40 @@ ok('12/11追加4件はすべて基準クリア（+5,000円・10%以上）',
    run("['amazon-30th-invite','other-20261211-gangi-terrastal','other-20261211-dandan-151','other-20261211-dandan-vstar'].every(function(i){ var m=__API.meetsPremiumRule(byId[i]); return m && m.ok; })"))
 ok('OP-13・ブラックボルト・インフェルノX は基準クリア',
    run("['other-20261209-dorasuta-op13','other-20261209-fukufuku-blackbolt','other-20261209-luruna-infernox'].every(function(i){ return __API.meetsPremiumRule(byId[i]) && __API.meetsPremiumRule(byId[i]).ok; })"))
-eq('PS5 Proは106,520（送料を二重に引かない・12/10 16:00の買取247,000）',
+eq('PS5 Proは107,520（送料を二重に引かない・12/11 16:00の買取248,500）',
    rj("[__API.netHand(byId['nojima-fuku-ps5pro']).low, __API.netHand(byId['nojima-fuku-ps5pro']).high]"),
-   [106520, 106520])
-eq('30th BOX 19,500円での手取り（楽天ブックス 11,484／Luruna 10,840／チェルモ 17,000）',
+   [107520, 107520])
+eq('30th BOX 19,600円での手取り（楽天ブックス 11,584／Luruna 10,940／チェルモ 16,800）',
    rj("[__API.netHand(byId['rakuten-30th-dec2026']).low, __API.netHand(byId['luruna-30th-2']).low, __API.netHand(byId['cherumo-30th-set']).low]"),
-   [11484, 10840, 17000])
-ok('30th BOXの受付中3件は12/10 16:00の買取19,500円でも基準クリア',
+   [11584, 10940, 16800])
+ok('30th BOXの受付中3件は12/11 16:00の買取19,600円でも基準クリア',
    run("['rakuten-30th-dec2026','luruna-30th-2','cherumo-30th-set'].every(function(i){ var m=__API.meetsPremiumRule(byId[i]); return m && m.ok; })"))
 _ext = {x['id']: x for x in json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))}
-eq('data_other.json: 12/11追加4件の実質手取り（Amazon 11,484／ガンギ 9,500／151 37,100／VSTAR 17,900）',
+eq('data_other.json: 12/11追加4件の実質手取り（Amazon 11,584／ガンギ 9,500／151 37,100／VSTAR 17,900）',
    [_ext['amazon-30th-invite']['netProfit'], _ext['other-20261211-gangi-terrastal']['netProfit'],
     _ext['other-20261211-dandan-151']['netProfit'], _ext['other-20261211-dandan-vstar']['netProfit']],
-   [11484, 9500, 37100, 17900])
-eq('data_other.json: ブラックボルトは 21,000円で netProfit 13,700', 
+   [11584, 9500, 37100, 17900])
+eq('data_other.json: ブラックボルトは 21,800円で netProfit 14,500', 
    [_ext['other-20261209-fukufuku-blackbolt']['market']['high'], _ext['other-20261209-fukufuku-blackbolt']['netProfit']],
-   [21000, 13700])
-eq('data_other.json: 30th BOXの買取19,500円で DANDAN 10,500／しまむら 11,000、市場は18,400〜19,500',
+   [21800, 14500])
+eq('data_other.json: 30th BOXの買取19,600円で DANDAN 10,600／しまむら 11,100、市場は18,500〜19,600',
    [_ext['other-20261207-dandan-30th']['netProfit'], _ext['other-20261208-shimamura-30th']['netProfit'],
     _ext['other-20261207-dandan-30th']['market']['low'], _ext['other-20261207-dandan-30th']['market']['high']],
-   [10500, 11000, 18400, 19500])
+   [10600, 11100, 18500, 19600])
+# 12/11 16:00回で追加したエディオン エンタメ福袋（6BOX・シュリンク外し）
+eq('エディオン スペシャルセット①は +24,100（35,800＋買取発送2,400・シュリンクなし6BOX合計62,300）',
+   rj("[__API.netHand(byId['other-20261211-edion-set1']).low, __API.netHand(byId['other-20261211-edion-set1']).high]"),
+   [24100, 24100])
+eq('エディオン スペシャルセット②は +28,600（同・6BOX合計66,800）',
+   rj("[__API.netHand(byId['other-20261211-edion-set2']).low, __API.netHand(byId['other-20261211-edion-set2']).high]"),
+   [28600, 28600])
+eq('エディオン2種は購入履歴のハードル',
+   rj("[__API.hurdleKey(byId['other-20261211-edion-set1']), __API.hurdleKey(byId['other-20261211-edion-set2'])]"),
+   ['history', 'history'])
+ok('エディオン2種は基準クリア（+5,000円・10%以上）',
+   run("['other-20261211-edion-set1','other-20261211-edion-set2'].every(function(i){ var m=__API.meetsPremiumRule(byId[i]); return m && m.ok; })"))
+eq('data_other.json: エディオン2種のnetProfit', 
+   [_ext['other-20261211-edion-set1']['netProfit'], _ext['other-20261211-edion-set2']['netProfit']], [24100, 28600])
 ok('実質手取りの根拠が読める文になる', '/送料' in run("__API.netHand(byId['pokecen-30th-dec']).basis") or '差額' in run("__API.netHand(byId['pokecen-30th-dec']).basis"))
 
 print('== 掲載基準（+5,000円以上・10%以上） ==')
