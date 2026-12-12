@@ -252,5 +252,16 @@ eq('POTATO KING 30thは購入履歴ハードル', run("__API.hurdleKey(byId['oth
 eq('data_other.json: 新規2件のnetProfitと市場上限',
    [_ext['other-20261212-potatoking-30th']['netProfit'], _ext['other-20261212-futaba-terafukuoka-30th']['market']['high']], [11620, 17500])
 
+# 12/13 08:00回: 相場はほぼ据え置き。ノジマ福袋の全9種とイトーヨーカドー洋酒3本の判定を注記に残す
+eq('12/13 08:00もPS5 Pro福袋の手取りは108,120（買取248,600・前日比変動なし）',
+   rj("[__API.netHand(byId['nojima-fuku-ps5pro']).low, __API.netHand(byId['nojima-fuku-ps5pro']).high]"),
+   [108120, 108120])
+ok('ノジマ福袋の注記に全9種ラインナップとNo.4（Switch2 日本語・国内専用）の赤字が出る',
+   run("byId['nojima-fuku-ps5pro'].note.indexOf('No.4') >= 0 && byId['nojima-fuku-ps5pro'].note.indexOf('赤字') >= 0"))
+ok('基準割れの注記にイトーヨーカドー響21年・白州18年（箱なしで逆ザヤ）が入る',
+   ('イトーヨーカドー響21年' in html) and ('白州18年（箱なし62,000〜65,000円）' in html))
+ok('DATA_ATが2026-12-13 08:00に更新されている', "DATA_AT = new Date('2026-12-13T08:00:00+09:00')" in html)
+ok('フッターの時点表示が2026-12-13 08:00になっている', '情報は2026-12-13 08:00時点' in html)
+
 print('\n' + ('FAILED %d checks' % _fail if _fail else 'ALL %d checks passed' % _pass))
 sys.exit(1 if _fail else 0)
