@@ -260,8 +260,8 @@ ok('ノジマ福袋の注記に全9種ラインナップとNo.4（Switch2 日本
    run("byId['nojima-fuku-ps5pro'].note.indexOf('No.4') >= 0 && byId['nojima-fuku-ps5pro'].note.indexOf('赤字') >= 0"))
 ok('基準割れの注記にイトーヨーカドー響21年・白州18年（箱なしで逆ザヤ）が入る',
    ('響21年（箱なし59,500円）' in html) and ('白州18年（箱なし62,000〜65,000円）' in html))
-ok('DATA_ATが2026-12-16 16:00に更新されている', "DATA_AT = new Date('2026-12-16T16:00:00+09:00')" in html)
-ok('フッターの時点表示が2026-12-16 16:00になっている', '情報は2026-12-16 16:00時点' in html)
+ok('DATA_ATが2026-12-17 08:00に更新されている', "DATA_AT = new Date('2026-12-17T08:00:00+09:00')" in html)
+ok('フッターの時点表示が2026-12-17 08:00になっている', '情報は2026-12-17 08:00時点' in html)
 
 # 12/13 16:00回: 福岡・筑紫野（シュロアモール）の30th追加入荷抽選を追加
 eq('ツタヤ積文館シュロアモール店は シュリンク外し16,000〜17,200で実質+6,000〜+7,200（往復燃料2,800円・下道採用）',
@@ -301,8 +301,8 @@ ok('VSTARユニバースの注記に25,900とホムラの裏取りが出る',
 eq('イオンスタイルオンライン 30thは +10,706（7,194円・送料無料扱い・買取18,700／シュリンクなし15,000なら+7,006）',
    rj("[__API.netHand(byId['other-20261214-aeon-30th']).low, __API.netHand(byId['other-20261214-aeon-30th']).high]"),
    [10706, 10706])
-ok('イオンスタイルオンライン 30thは通販タブに入る',
-   run("__API.onlineSet().some(function(x){ return x.id === 'other-20261214-aeon-30th'; })"))
+ok('イオンスタイルオンライン 30thは12/16 23:59で締切済みのため通販タブから外れる',
+   run("!__API.onlineSet().some(function(x){ return x.id === 'other-20261214-aeon-30th'; })"))
 ok('イオンスタイルオンライン 30thは基準クリア（+5,000円・10%以上）',
    run("__API.meetsPremiumRule(byId['other-20261214-aeon-30th']) && __API.meetsPremiumRule(byId['other-20261214-aeon-30th']).ok"))
 eq('イオンスタイルオンライン 30thは会員登録のみ（イオンカードは会員欄で案内）',
@@ -320,8 +320,8 @@ ok('イオン30thの条件にイオンカード・1世帯1回・転売目的の�
 eq('ドラゴンスター通販 30thは +9,900（7,200＋送料800＋買取発送800・買取18,700）',
    rj("[__API.netHand(byId['other-20261215-dorasuta-30th']).low, __API.netHand(byId['other-20261215-dorasuta-30th']).high]"),
    [9900, 9900])
-ok('ドラゴンスター通販 30thは通販タブに入る',
-   run("__API.onlineSet().some(function(x){ return x.id === 'other-20261215-dorasuta-30th'; })"))
+ok('ドラゴンスター通販 30thは12/16 23:59で締切済みのため通販タブから外れる',
+   run("!__API.onlineSet().some(function(x){ return x.id === 'other-20261215-dorasuta-30th'; })"))
 ok('ドラゴンスター通販 30thは基準クリア（+5,000円・10%以上）',
    run("__API.meetsPremiumRule(byId['other-20261215-dorasuta-30th']) && __API.meetsPremiumRule(byId['other-20261215-dorasuta-30th']).ok"))
 eq('data_other.json: ドラゴンスター通販30thの買取上限18,700円・締切12/16 23:59・netProfit 9,900',
@@ -411,11 +411,11 @@ ok('Prism通販店の注記に新規店の注意と送料未確認が出る',
 
 print('== 12/16 16:00回の更新 ==')
 ok('30th BOXは18,700円（31店・コレクターズ）で横ばい、注記に31店・中央値17,500が出る',
-   ('12/16 16:00' in run("byId['luruna-30th-2'].market.note")) and ('31店' in run("byId['luruna-30th-2'].market.note"))
+   ('12/17 08:00' in run("byId['luruna-30th-2'].market.note")) and ('31店' in run("byId['luruna-30th-2'].market.note"))
    and ('17,500' in run("byId['luruna-30th-2'].market.note")))
 eq('30th BOXのシュリンクなし最高15,000円はトレカZ・高値屋',
    _ext['other-20261215-hbst-kokura-30th']['market']['note'],
-   ('この店は「シュリンクを外してお渡し」なのでシュリンクなし買取で判定。12/16 16:00 pokeso：'
+   ('この店は「シュリンクを外してお渡し」なのでシュリンクなし買取で判定。12/17 08:00 pokeso：'
     'シュリンクなし最高15,000円（トレカZ通販専門・高値屋）／買取 TOP OFFER・ラントゥ14,500円／'
     '買取オク・マサイ14,000円（シュリンク付きなら最高18,700円）。'))
 ok('PS5 Proは253,000円（+600）で注記が16:00値',
@@ -426,14 +426,32 @@ eq('Switch2多言語は82,300円（+300）で実質+10,520',
 eq('エディオン2種の市場上限は16:00値（58,400／63,600）',
    [_ext['other-20261211-edion-set1']['market']['high'], _ext['other-20261211-edion-set2']['market']['high']],
    [58400, 63600])
-ok('DANDAN FUTURISTICの注記に12/16 16:00の44,500と+12,400が出る',
+ok('DANDAN FUTURISTICの注記に12/17 08:00の44,500と+12,400が出る',
    ('44,500' in run("byId['other-20261216-dandan-futuristic2'].market.note"))
-   and ('12/16 16:00' in run("byId['other-20261216-dandan-futuristic2'].market.note"))
+   and ('12/17 08:00' in run("byId['other-20261216-dandan-futuristic2'].market.note"))
    and ('12,400' in run("byId['other-20261216-dandan-futuristic2'].note")))
 ok('DMM 30thの注記に12/16 16:08時点のメンテナンス継続が出る',
    '12/16 16:08' in run("byId['dmm-30th-dec2026'].note"))
 ok('インフェルノXの市場上限は15,800円（+500）',
    _ext['other-20261209-luruna-infernox']['market']['high'], 15800)
+
+print('== 12/17 08:00回の更新 ==')
+ok('30th BOXは12/17 08:00の最高買取も18,700円（29店・コレクターズ）',
+   ('12/17 08:00 pokeso' in run("byId['luruna-30th-2'].market.note"))
+   and ('18,700' in run("byId['luruna-30th-2'].market.note"))
+   and ('29店' in run("byId['luruna-30th-2'].market.note")))
+ok('FUTURISTIC BOXは12/17 08:00も44,500円で注記が更新されている',
+   ('12/17 08:00 pokeso' in run("byId['other-20261216-dandan-futuristic2'].market.note"))
+   and ('44,500' in run("byId['other-20261216-dandan-futuristic2'].market.note")))
+ok('POTATO KING 30thは12/16 23:45で受付終了として記録', '12/16 23:45' in run("byId['other-20261212-potatoking-30th'].period"))
+ok('ガンギ テラスタルは12/16 23:59で受付終了として記録', '受付終了' in run("byId['other-20261211-gangi-terrastal'].period"))
+ok('ドラゴンスター通販30thは12/16 23:59で受付終了として記録', '受付終了' in run("byId['other-20261215-dorasuta-30th'].period"))
+ok('イオン30thは12/16 23:59で受付終了として記録', '受付終了' in run("byId['other-20261214-aeon-30th'].period"))
+ok('DMM 30thの注記に12/17 08:19時点のメンテナンス継続が出る', '12/17 08:19' in run("byId['dmm-30th-dec2026'].note"))
+ok('基準割れ欄が12/17 08:00版になっている', '基準割れ（2026/12/17 08:00時点の受付中）' in html)
+ok('エディオン福袋はシュリンクなし未再取得の注記が出る',
+   ('シュリンク付きが上昇' in run("byId['other-20261211-edion-set2'].note")))
+ok('九州タブにホビステ小倉（12/17 23:59）が残っている', 'hbst-kokura' in html)
 
 print('\n' + ('FAILED %d checks' % _fail if _fail else 'ALL %d checks passed' % _pass))
 sys.exit(1 if _fail else 0)
