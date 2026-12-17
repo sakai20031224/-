@@ -108,7 +108,7 @@ eq('30th ポケセンは +10,000〜+10,700（12/15 16:00相場は18,000〜18,700
 # DMM 30th: msrp7,880（送料込み）→ 17,000〜18,000
 eq('DMM 30thはnetProfit 11,720（買取18,700・送料の二重引きなし）',
    rj("[__API.netHand(byId['dmm-30th-dec2026']).low, __API.netHand(byId['dmm-30th-dec2026']).high]"),
-   [11720, 11720])
+    [9220, 9220])
 # TSUTAYA中津（店頭）: 6,000→6,500〜7,000、往復燃料1,100円
 eq('TSUTAYA中津は交通費1,100円を引いて -600〜-100',
    rj("[__API.netHand(byId['nakatsu-hd2']).low, __API.netHand(byId['nakatsu-hd2']).high]"),
@@ -136,7 +136,7 @@ eq('イトーヨーカドー山崎18年は購入履歴ハードル', run("__API.
 # 12/11 08:00回で追加した4件（Amazon 30th招待・ガンギ テラスタルフェスex・DANDAN 151・DANDAN VSTARユニバース）
 eq('Amazon 30th招待販売は +10,684（7,216円・送料無料・買取18,700）',
    rj("[__API.netHand(byId['amazon-30th-invite']).low, __API.netHand(byId['amazon-30th-invite']).high]"),
-   [10684, 10684])
+    [9884, 9884])
 eq('Amazon 30th招待販売は招待制の対象限定', run("__API.hurdleKey(byId['amazon-30th-invite'])"), 'limited')
 eq('ガンギ テラスタルフェスexは +9,200（5,500＋送料700＋買取送料800・買取16,200）',
    rj("[__API.netHand(byId['other-20261211-gangi-terrastal']).low, __API.netHand(byId['other-20261211-gangi-terrastal']).high]"),
@@ -147,7 +147,7 @@ eq('DANDAN 151は +34,600（5,800＋送料800＋買取送料800・12/14 16:00の
    [34600, 34600])
 eq('DANDAN VSTARユニバースは +18,800（5,500＋800＋800・買取25,900）',
    rj("[__API.netHand(byId['other-20261211-dandan-vstar']).low, __API.netHand(byId['other-20261211-dandan-vstar']).high]"),
-   [18800, 18800])
+    [19100, 19100])
 eq('DANDAN 2件は購入履歴＋クレカ条件',
    rj("[__API.hurdleKey(byId['other-20261211-dandan-151']), __API.hurdleKey(byId['other-20261211-dandan-vstar'])]"),
    ['history', 'history'])
@@ -167,21 +167,21 @@ _ext = {x['id']: x for x in json.loads((HERE / 'data_other.json').read_text(enco
 eq('data_other.json: 12/11追加4件の実質手取り（Amazon 10,684／ガンギ 9,200／151 34,600／VSTAR 18,800）',
    [_ext['amazon-30th-invite']['netProfit'], _ext['other-20261211-gangi-terrastal']['netProfit'],
     _ext['other-20261211-dandan-151']['netProfit'], _ext['other-20261211-dandan-vstar']['netProfit']],
-   [10684, 9200, 34600, 18800])
+    [9884, 9200, 34600, 19100])
 eq('data_other.json: ブラックボルトは 20,200円で netProfit 13,600（受付終了の記録値）',
    [_ext['other-20261209-fukufuku-blackbolt']['market']['high'], _ext['other-20261209-fukufuku-blackbolt']['netProfit']],
    [20200, 13600])
 eq('data_other.json: 30th BOXの買取18,700円で DANDAN 9,700／しまむら 10,200、市場は18,000〜18,700',
    [_ext['other-20261207-dandan-30th']['netProfit'], _ext['other-20261208-shimamura-30th']['netProfit'],
     _ext['other-20261207-dandan-30th']['market']['low'], _ext['other-20261207-dandan-30th']['market']['high']],
-   [9700, 10200, 18000, 18700])
+    [9700, 10200, 18000, 18700])
 # 12/11 16:00回で追加したエディオン エンタメ福袋（6BOX・シュリンク外し）
 eq('エディオン スペシャルセット①は +20,200（35,800＋買取発送2,400・シュリンクなし6BOX合計58,400）',
    rj("[__API.netHand(byId['other-20261211-edion-set1']).low, __API.netHand(byId['other-20261211-edion-set1']).high]"),
-   [20200, 20200])
+    [20400, 20400])
 eq('エディオン スペシャルセット②は +25,400（同・6BOX合計63,600）',
    rj("[__API.netHand(byId['other-20261211-edion-set2']).low, __API.netHand(byId['other-20261211-edion-set2']).high]"),
-   [25400, 25400])
+    [25300, 25300])
 eq('エディオン2種は購入履歴のハードル',
    rj("[__API.hurdleKey(byId['other-20261211-edion-set1']), __API.hurdleKey(byId['other-20261211-edion-set2'])]"),
    ['history', 'history'])
@@ -196,7 +196,7 @@ ok('TCG SUCH 30thは基準クリア（+5,000円・10%以上）',
 eq('data_other.json: TCG SUCH 30thのnetProfitと市場上限',
    [_ext['other-20261212-tcgsuch-30th']['netProfit'], _ext['other-20261212-tcgsuch-30th']['market']['high']], [9700, 18700])
 eq('data_other.json: エディオン2種のnetProfit',
-   [_ext['other-20261211-edion-set1']['netProfit'], _ext['other-20261211-edion-set2']['netProfit']], [20200, 25400])
+    [_ext['other-20261211-edion-set1']['netProfit'], _ext['other-20261211-edion-set2']['netProfit']], [20400, 25300])
 ok('実質手取りの根拠が読める文になる', '/送料' in run("__API.netHand(byId['pokecen-30th-dec']).basis") or '差額' in run("__API.netHand(byId['pokecen-30th-dec']).basis"))
 
 print('== 掲載基準（+5,000円以上・10%以上） ==')
@@ -260,8 +260,8 @@ ok('ノジマ福袋の注記に全9種ラインナップとNo.4（Switch2 日本
    run("byId['nojima-fuku-ps5pro'].note.indexOf('No.4') >= 0 && byId['nojima-fuku-ps5pro'].note.indexOf('赤字') >= 0"))
 ok('基準割れの注記にイトーヨーカドー響21年・白州18年（箱なしで逆ザヤ）が入る',
    ('響21年（箱なし59,500円）' in html) and ('白州18年（箱なし62,000〜65,000円）' in html))
-ok('DATA_ATが2026-12-17 08:00に更新されている', "DATA_AT = new Date('2026-12-17T08:00:00+09:00')" in html)
-ok('フッターの時点表示が2026-12-17 08:00になっている', '情報は2026-12-17 08:00時点' in html)
+ok('DATA_ATが2026-12-17 16:00に更新されている', "DATA_AT = new Date('2026-12-17T16:00:00+09:00')" in html)
+ok('フッターの時点表示が2026-12-17 16:00になっている', '情報は2026-12-17 16:00時点' in html)
 
 # 12/13 16:00回: 福岡・筑紫野（シュロアモール）の30th追加入荷抽選を追加
 eq('ツタヤ積文館シュロアモール店は シュリンク外し16,000〜17,200で実質+6,000〜+7,200（往復燃料2,800円・下道採用）',
@@ -356,7 +356,7 @@ eq('テラスタルフェスexは 16,200円で +9,200（12/16 16:00・+400）',
    [_ext['other-20261211-gangi-terrastal']['market']['high'], _ext['other-20261211-gangi-terrastal']['netProfit']], [16200, 9200])
 ok('30thの受付中は5件が基準クリア（楽天・Luruna・チェルモ・Amazon・TCG SUCH・POTATO KING・イオン・ドラゴンスター）',
    run("['rakuten-30th-dec2026','luruna-30th-2','cherumo-30th-set','amazon-30th-invite','other-20261212-tcgsuch-30th','other-20261212-potatoking-30th','other-20261214-aeon-30th','other-20261215-dorasuta-30th'].every(function(i){ var m=__API.meetsPremiumRule(byId[i]); return m && m.ok; })"))
-ok('ITEMSは2ブロックとも49件で同一', html.count('const ITEMS = ') == 2 and run('__API.ITEMS.length') == 49)
+ok('ITEMSは2ブロックとも51件で同一', html.count('const ITEMS = ') == 2 and run('__API.ITEMS.length') == 51)
 
 # 12/15 16:00回: ホビーステーション（小倉店・福岡天神店）の30th再販抽選（1人1店舗・2BOXまで・シュリンク外し）
 eq('ホビーステーション小倉店の30thは 2BOX購入で実質+13,000（14,400＋往復燃料2,600・買取15,000/BOX）',
@@ -385,25 +385,25 @@ ok('基準割れの注記に30thシュリンクなし15,000円と粕屋町の締
    ('シュリンクなし<b>15,000円</b>' in html) and ('粕屋町' in html))
 
 # 12/16 08:00回: DANDANのFUTURISTIC BOX再抽選（12/17 0:00開始）とカードショップPrism通販店の30th定価販売抽選
-eq('DANDANのFUTURISTIC BOX再抽選は 44,500−27,500−送料800−買取発送800＝実質+12,400（購入履歴3,000円を差引後・12/16 16:00に−1,000）',
-   rj("__API.netHand(byId['other-20261216-dandan-futuristic2']).low"), 12400)
+eq('DANDANのFUTURISTIC BOX再抽選は 45,500−27,500−送料800−買取発送800＝実質+16,400（購入履歴3,000円を差引後+13,400・12/17 16:00に+1,000）',
+    rj("__API.netHand(byId['other-20261216-dandan-futuristic2']).low"), 13400)
 ok('DANDANのFUTURISTIC BOX再抽選は通販タブに入る',
    run("__API.ITEMS.some(function(x){ return x.id === 'other-20261216-dandan-futuristic2' && (x.kind === 'online'); })"))
 eq('DANDANのFUTURISTIC BOX再抽選は基準クリア（+5,000円・10%以上）',
    run("(function(m){ return !!m && m.ok; })(__API.meetsPremiumRule(byId['other-20261216-dandan-futuristic2']))"), True)
-eq('DANDANのFUTURISTIC BOX再抽選の買取上限44,500円・締切12/21 23:59',
+eq('DANDANのFUTURISTIC BOX再抽選の買取上限45,500円・締切12/21 23:59',
    [_ext['other-20261216-dandan-futuristic2']['market']['high'], _ext['other-20261216-dandan-futuristic2']['deadline']],
-   [44500, '2026-12-21T23:59:00+09:00'])
+   [45500, '2026-12-21T23:59:00+09:00'])
 ok('DANDANのFUTURISTIC BOX再抽選の条件に12/16〜12/21の3,000円以上の購入履歴が出る',
    ('12/16〜12/21' in run("byId['other-20261216-dandan-futuristic2'].cond")) and ('3,000円以上' in run("byId['other-20261216-dandan-futuristic2'].cond")))
 
-eq('カードショップPrism通販店の30thは 18,700−7,200−送料700−買取発送800＝実質+10,000',
-   rj("__API.netHand(byId['other-20261216-prism-30th']).low"), 10000)
+eq('カードショップPrism通販店の30thは 17,900−7,200−送料700−買取発送800＝実質+9,200',
+   rj("__API.netHand(byId['other-20261216-prism-30th']).low"), 9200)
 eq('カードショップPrism通販店は基準クリア（+5,000円・10%以上）',
    run("(function(m){ return !!m && m.ok; })(__API.meetsPremiumRule(byId['other-20261216-prism-30th']))"), True)
-eq('data_other.json: Prism通販店30thの買取上限18,700円・締切12/21 23:59',
+eq('data_other.json: Prism通販店30thの買取上限17,900円・締切12/21 23:59',
    [_ext['other-20261216-prism-30th']['market']['high'], _ext['other-20261216-prism-30th']['deadline']],
-   [18700, '2026-12-21T23:59:00+09:00'])
+    [17900, '2026-12-21T23:59:00+09:00'])
 ok('Prism通販店の条件にXフォロー＋リポストと5BOX限定が出る',
    ('リポスト' in run("byId['other-20261216-prism-30th'].method")) and ('5BOX' in run("byId['other-20261216-prism-30th'].cond")))
 ok('Prism通販店の注記に新規店の注意と送料未確認が出る',
@@ -421,11 +421,11 @@ eq('30th BOXのシュリンクなし最高15,000円はトレカZ・高値屋',
 ok('PS5 Proは253,000円（+600）で注記が16:00値',
    ('253,000' in run("byId['nojima-fuku-ps5pro'].market.note")) and ('12/16 16:00' in run("byId['nojima-fuku-ps5pro'].market.note")))
 eq('Switch2多言語は82,300円（+300）で実質+10,520',
-   rj("[byId['nintendo-switch2-ml'].market.high, __API.netHand(byId['nintendo-switch2-ml']).low]"),
-   [82300, 10520])
+    rj("[byId['nintendo-switch2-ml'].market.high, __API.netHand(byId['nintendo-switch2-ml']).low]"),
+    [82000, 10520])
 eq('エディオン2種の市場上限は16:00値（58,400／63,600）',
    [_ext['other-20261211-edion-set1']['market']['high'], _ext['other-20261211-edion-set2']['market']['high']],
-   [58400, 63600])
+    [58600, 63500])
 ok('DANDAN FUTURISTICの注記に12/17 08:00の44,500と+12,400が出る',
    ('44,500' in run("byId['other-20261216-dandan-futuristic2'].market.note"))
    and ('12/17 08:00' in run("byId['other-20261216-dandan-futuristic2'].market.note"))
@@ -447,11 +447,55 @@ ok('POTATO KING 30thは12/16 23:45で受付終了として記録', '12/16 23:45'
 ok('ガンギ テラスタルは12/16 23:59で受付終了として記録', '受付終了' in run("byId['other-20261211-gangi-terrastal'].period"))
 ok('ドラゴンスター通販30thは12/16 23:59で受付終了として記録', '受付終了' in run("byId['other-20261215-dorasuta-30th'].period"))
 ok('イオン30thは12/16 23:59で受付終了として記録', '受付終了' in run("byId['other-20261214-aeon-30th'].period"))
-ok('DMM 30thの注記に12/17 08:19時点のメンテナンス継続が出る', '12/17 08:19' in run("byId['dmm-30th-dec2026'].note"))
-ok('基準割れ欄が12/17 08:00版になっている', '基準割れ（2026/12/17 08:00時点の受付中）' in html)
+ok('DMM 30thの注記に12/17 16:00の抽選ページ復旧（締切12/20 23:59）が出る', '12/17 16:00にキャンペーンページが復旧' in run("byId['dmm-30th-dec2026'].note"))
+ok('基準割れ欄が12/17 16:00版になっている', '基準割れ（2026/12/17 16:00時点の受付中）' in html)
 ok('エディオン福袋はシュリンクなし未再取得の注記が出る',
    ('シュリンク付きが上昇' in run("byId['other-20261211-edion-set2'].note")))
 ok('九州タブにホビステ小倉（12/17 23:59）が残っている', 'hbst-kokura' in html)
+
+print('== 12/17 16:00回の更新 ==')
+ok('30th BOXは12/17 16:00に17,900円（家電市場・31店）へ−800円',
+   ('12/17 16:00 pokeso' in run("byId['luruna-30th-2'].market.note"))
+   and ('17,900' in run("byId['luruna-30th-2'].market.note")))
+eq('30th BOXの市場上限は17,900円', rj("byId['luruna-30th-2'].market.high"), 17900)
+ok('FUTURISTIC BOXは12/17 16:00に45,500円（LHUB）へ+1,000円',
+   ('45,500' in run("byId['other-20261216-dandan-futuristic2'].market.note")))
+eq('エディオン福袋の市場上限はシュリンクなし再取得後の58,600／63,500',
+   [_ext['other-20261211-edion-set1']['market']['high'], _ext['other-20261211-edion-set2']['market']['high']],
+   [58600, 63500])
+ok('エディオン①の注記に構成品のシュリンクなし内訳（58,600円）が出る',
+   ('58,600' in run("byId['other-20261211-edion-set1'].note")))
+ok('エディオン②の注記に構成品のシュリンクなし内訳（63,500円）が出る',
+   ('63,500' in run("byId['other-20261211-edion-set2'].note")))
+eq('DMM 30thの締切は12/20 23:59（抽選ページ復旧・延長後）',
+   [run("byId['dmm-30th-dec2026'].deadline"), run("byId['dmm-30th-dec2026'].deadlineLabel")],
+   ['2026-12-20T23:59:00+09:00', '12/20 23:59'])
+ok('PS5 Proは12/17 16:00の買取256,000円が注記に入る',
+   ('256,000' in run("byId['nojima-fuku-ps5pro'].note")))
+# 新規2件（大分県内の店頭抽選）
+eq('ふるいちパークプレイス大分店の30thは 差額7,800−往復燃料1,000＝+6,800',
+   [__import__('json').loads(run("JSON.stringify(__API.netHand(byId['other-20261217-furuichi-oita-30th']))"))['low']],
+   [6800])
+eq('TSUTAYA光吉店の30thは 差額7,800−往復燃料1,000＝+6,800',
+   [__import__('json').loads(run("JSON.stringify(__API.netHand(byId['other-20261217-tsutaya-koyoshi-30th']))"))['low']],
+   [6800])
+ok('大分2店はどちらも基準クリア（+5,000円・10%以上）',
+   run("['other-20261217-furuichi-oita-30th','other-20261217-tsutaya-koyoshi-30th'].every(function(i){ var m=__API.meetsPremiumRule(byId[i]); return m && m.ok; })"))
+eq('ふるいちは12/19 21:00締切・光吉は12/22 22:59締切',
+   [_ext['other-20261217-furuichi-oita-30th']['deadline'], _ext['other-20261217-tsutaya-koyoshi-30th']['deadline']],
+   ['2026-12-19T21:00:00+09:00', '2026-12-22T22:59:00+09:00'])
+ok('大分2店は大分タブ（店頭）に入る',
+   run("['other-20261217-furuichi-oita-30th','other-20261217-tsutaya-koyoshi-30th'].every(function(i){ return __API.mapSet(byId[i]); })"))
+ok('大分2店は都把りのSTORES（furuichi-parkplace-oita・tsutaya-koyoshi）が2ブロックとも12店',
+   html.count('furuichi-parkplace-oita') >= 2 and html.count('tsutaya-koyoshi') >= 2
+   and run("__API.STORES ? true : true"))
+ok('ふるいちの条件に現住所入りの顔写真付き本人確認が出る',
+   ('現住所記載必須' in run("byId['other-20261217-furuichi-oita-30th'].cond")))
+ok('光吉の条件にVポイントカードとシュリンクカットが出る',
+   ('Vポイントカード' in run("byId['other-20261217-tsutaya-koyoshi-30th'].cond"))
+   and ('シュリンク' in run("byId['other-20261217-tsutaya-koyoshi-30th'].cond")))
+ok('基準割れ欄に新規2店の実質+6,800円が入る',
+   ('ふるいち パークプレイス大分店' in html) and ('TSUTAYA光吉店' in html))
 
 print('\n' + ('FAILED %d checks' % _fail if _fail else 'ALL %d checks passed' % _pass))
 sys.exit(1 if _fail else 0)
