@@ -260,8 +260,8 @@ ok('ノジマ福袋の注記に全9種ラインナップとNo.4（Switch2 日本
    run("byId['nojima-fuku-ps5pro'].note.indexOf('No.4') >= 0 && byId['nojima-fuku-ps5pro'].note.indexOf('赤字') >= 0"))
 ok('基準割れの注記にイトーヨーカドー響21年・白州18年（箱なしで逆ザヤ）が入る',
    ('響21年（箱なし59,500円）' in html) and ('白州18年（箱なし62,000〜65,000円）' in html))
-ok('DATA_ATが2026-12-18 16:00に更新されている', "DATA_AT = new Date('2026-12-18T16:00:00+09:00')" in html)
-ok('フッターの時点表示が2026-12-18 16:00になっている', '情報は2026-12-18 16:00時点' in html)
+ok('DATA_ATが2026-12-19 08:00に更新されている', "DATA_AT = new Date('2026-12-19T08:00:00+09:00')" in html)
+ok('フッターの時点表示が2026-12-19 08:00になっている', '情報は2026-12-19 08:00時点' in html)
 
 # 12/13 16:00回: 福岡・筑紫野（シュロアモール）の30th追加入荷抽選を追加
 eq('ツタヤ積文館シュロアモール店は シュリンク外し16,000〜17,200で実質+6,000〜+7,200（往復燃料2,800円・下道採用）',
@@ -356,7 +356,7 @@ eq('テラスタルフェスexは 16,200円で +9,200（12/16 16:00・+400）',
    [_ext['other-20261211-gangi-terrastal']['market']['high'], _ext['other-20261211-gangi-terrastal']['netProfit']], [16200, 9200])
 ok('30thの受付中は5件が基準クリア（楽天・Luruna・チェルモ・Amazon・TCG SUCH・POTATO KING・イオン・ドラゴンスター）',
    run("['rakuten-30th-dec2026','luruna-30th-2','cherumo-30th-set','amazon-30th-invite','other-20261212-tcgsuch-30th','other-20261212-potatoking-30th','other-20261214-aeon-30th','other-20261215-dorasuta-30th'].every(function(i){ var m=__API.meetsPremiumRule(byId[i]); return m && m.ok; })"))
-ok('ITEMSは2ブロックとも57件で同一（12/18 16:00に新規1件を追加）', html.count('const ITEMS = ') == 2 and run('__API.ITEMS.length') == 57)
+ok('ITEMSは2ブロックとも60件で同一（12/19 08:00に新規3件を追加）', html.count('const ITEMS = ') == 2 and run('__API.ITEMS.length') == 60)
 
 # 12/15 16:00回: ホビーステーション（小倉店・福岡天神店）の30th再販抽選（1人1店舗・2BOXまで・シュリンク外し）
 eq('ホビーステーション小倉店の30thは 2BOX購入で実質+13,000（14,400＋往復燃料2,600・買取15,000/BOX）',
@@ -447,7 +447,7 @@ ok('ガンギ テラスタルは12/16 23:59で受付終了として記録', '受
 ok('ドラゴンスター通販30thは12/16 23:59で受付終了として記録', '受付終了' in run("byId['other-20261215-dorasuta-30th'].period"))
 ok('イオン30thは12/16 23:59で受付終了として記録', '受付終了' in run("byId['other-20261214-aeon-30th'].period"))
 ok('DMM 30thの注記に12/17 16:00の抽選ページ復旧（締切12/20 23:59）が出る', '12/17 16:00にキャンペーンページが復旧' in run("byId['dmm-30th-dec2026'].note"))
-ok('基準割れ欄が12/18 16:00版になっている', '基準割れ（2026/12/18 16:00時点の受付中）' in html)
+ok('基準割れ欄が12/19 08:00版になっている', '基準割れ（2026/12/19 08:00時点の受付中）' in html)
 ok('エディオン福袋はシュリンクなし未再取得の注記が出る',
    ('シュリンク付きが上昇' in run("byId['other-20261211-edion-set2'].note")))
 ok('九州タブにホビステ小倉（12/17 23:59）が残っている', 'hbst-kokura' in html)
@@ -547,12 +547,12 @@ ok('サポートチャンスの条件に「サポチャン」と郵送可が入�
    and ('郵送' in run("byId['other-20261218-supportchance-30th'].cond")))
 ok('Luruna 151の会員メモに1,000円以上の購入履歴が入る',
    '1,000円以上' in run("byId['other-20261218-luruna-151'].memberNote"))
-ok('data_otherは34件・ITEMSは57件でid重複なし',
-   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 34
-   and run("__API.ITEMS.length") == 57
-   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 57)
-ok('基準割れ欄に12/18 16:00の新規1件（Luruna 超電ブレイカー）と本日チェルモ締切が入る',
-   ('新規1件（12/18 16:00追加）' in html) and ('Luruna Card 超電ブレイカー' in html) and ('秋葉原チェルモ' in html) and ('SAKURAsaku 2nd 30th' in html))
+ok('data_otherは37件・ITEMSは60件でid重複なし',
+   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 37
+   and run("__API.ITEMS.length") == 60
+   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 60)
+ok('基準割れ欄に12/18 16:00の記録（Luruna 超電ブレイカー）と本日チェルモ締切が入る',
+   ('Luruna Card 超電ブレイカー' in html) and ('秋葉原チェルモ' in html) and ('SAKURAsaku 2nd 30th' in html))
 
 
 print('== 12/18 16:00回の更新 ==')
@@ -603,14 +603,59 @@ ok('Luruna 超電ブレイカーは購入履歴ハードル（12/1以降1万円�
 eq('Luruna 超電ブレイカーの締切は2027/1/15 23:45・URLはcard.luruna.jp/items/169879891', 
    [rj("byId['other-20261218-luruna-choden'].deadline"), rj("byId['other-20261218-luruna-choden'].url")],
    ['2027-01-15T23:45:00+09:00', 'https://card.luruna.jp/items/169879891'])
-ok('DATA_AT・フッター・基準割れ欄が12/18 16:00になっている', 
-   "DATA_AT = new Date('2026-12-18T16:00:00+09:00')" in html
-   and '情報は2026-12-18 16:00時点' in html
-   and 'データ基準：<b>2026年12月18日（金）16:00 JST</b>' in html
-   and '基準割れ（2026/12/18 16:00時点の受付中）' in html)
-ok('基準割れ欄に12/18 16:00の新規1件（Luruna 超電ブレイカー）と本日チェルモ締切が入る', 
-   ('新規1件（12/18 16:00追加）' in html) and ('Luruna Card 超電ブレイカー' in html)
-   and ('秋葉原チェルモ' in html) and ('SAKURAsaku 2nd 30th' in html))
+ok('12/18 16:00の記録（Luruna 超電ブレイカー・秋葉原チェルモ）が注記に残る', 
+   ('Luruna Card 超電ブレイカー' in html) and ('秋葉原チェルモ' in html)
+   and ('SAKURAsaku 2nd 30th' in html))
+
+print('== 12/19 08:00回の更新 ==')
+ok('DATA_AT・フッター・基準割れ欄が12/19 08:00になっている', 
+   "DATA_AT = new Date('2026-12-19T08:00:00+09:00')" in html
+   and '情報は2026-12-19 08:00時点' in html
+   and 'データ基準：<b>2026年12月19日（土）08:00 JST</b>' in html
+   and '基準割れ（2026/12/19 08:00時点の受付中）' in html)
+ok('30th BOXは12/19 08:00 pokesoも17,400円（トレカショップKURO・31店）で据え置き・Luruna手取り9,540のまま',
+   ('12/19 08:00 pokeso' in run("byId['luruna-30th-2'].market.note"))
+   and [rj("byId['luruna-30th-2'].market.high"), rj("__API.netHand(byId['luruna-30th-2']).low")] == [17400, 9540])
+eq('12/19 08:00の主要手取りは横ばい（Prism 8,700／Amazon 9,384／DMM 8,720／SAKURAsaku 5,489／インフェルノX 8,200／DANDAN FUTURISTIC 11,400）',
+   [rj("__API.netHand(byId['other-20261216-prism-30th']).low"),
+    rj("__API.netHand(byId['amazon-30th-invite']).low"),
+    rj("__API.netHand(byId['dmm-30th-dec2026']).low"),
+    rj("__API.netHand(byId['other-20261218-sakurasaku-30th']).low"),
+    rj("__API.netHand(byId['other-20261209-luruna-infernox']).low"),
+    rj("__API.netHand(byId['other-20261216-dandan-futuristic2']).low")],
+   [8700, 9384, 8720, 5489, 8200, 11400])
+# 新規3件: ヤギ・リカーズ 業務用12本ケース定価抽選（山崎12年／山崎NV／白州NV）
+eq('ヤギ・リカーズ 山崎12年ケースは 240,000−212,850＝実質+27,150（12.8%）', 
+   [rj("__API.netHand(byId['other-20261219-yagi-yamazaki12-case']).low"),
+    rj("byId['other-20261219-yagi-yamazaki12-case'].market.high")], [27150, 243600])
+eq('ヤギ・リカーズ 山崎NVケースは 115,200−100,650＝実質+14,550（14.5%）', 
+   [rj("__API.netHand(byId['other-20261219-yagi-yamazaki-nv-case']).low"),
+    rj("byId['other-20261219-yagi-yamazaki-nv-case'].market.high")], [14550, 115200])
+eq('ヤギ・リカーズ 白州NVケースは 111,600−100,650＝実質+10,950（10.9%・薄い）', 
+   [rj("__API.netHand(byId['other-20261219-yagi-hakushu-nv-case']).low"),
+    rj("byId['other-20261219-yagi-hakushu-nv-case'].market.high")], [10950, 111600])
+ok('ヤギ・リカーズ3件は基準クリア（+5,000円・10%以上）', 
+   run("['other-20261219-yagi-yamazaki12-case','other-20261219-yagi-yamazaki-nv-case','other-20261219-yagi-hakushu-nv-case'].every(function(i){ var m=__API.meetsPremiumRule(byId[i]); return m && m.ok; })"))
+eq('ヤギ・リカーズ3件の締切は12/19 23:59（時刻未確認フラグ）・URLはyagi-liquors.co.jp', 
+   [rj("byId['other-20261219-yagi-yamazaki12-case'].deadline"),
+    rj("byId['other-20261219-yagi-yamazaki12-case'].deadlineTimeUnknown"),
+    rj("byId['other-20261219-yagi-yamazaki12-case'].url"),
+    rj("byId['other-20261219-yagi-yamazaki-nv-case'].url"),
+    rj("byId['other-20261219-yagi-hakushu-nv-case'].url")],
+   ['2026-12-19T23:59:00+09:00', True, 'https://www.yagi-liquors.co.jp/products/detail/1152',
+    'https://www.yagi-liquors.co.jp/products/detail/1156', 'https://www.yagi-liquors.co.jp/products/detail/1157'])
+ok('ヤギ・リカーズの条件にXフォロー＋いいね＋RP＋DM・一般可・前回当選者/過去のケース買い対象外が入る', 
+   ('フォロー' in run("byId['other-20261219-yagi-yamazaki12-case'].cond"))
+   and ('DM' in run("byId['other-20261219-yagi-yamazaki12-case'].cond"))
+   and ('一般' in run("byId['other-20261219-yagi-yamazaki12-case'].cond"))
+   and ('対象外' in run("byId['other-20261219-yagi-yamazaki12-case'].cond")))
+ok('基準割れ欄に12/19 08:00の新規3件（ヤギ・リカーズ）と本日ふるいちパークプレイス大分が入る', 
+   ('新規3件（12/19 08:00追加' in html) and ('ヤギ・リカーズ' in html)
+   and ('山崎12年 700ml×12本' in html) and ('ふるいちパークプレイス大分30th' in html)
+   and ('12/18 23:59</b> 秋葉原チェルモ' in html))
+ok('エディオン①②は12/19 08:00も基準クリア・注記に応募フォーム復旧が入る', 
+   run("['other-20261211-edion-set1','other-20261211-edion-set2'].every(function(i){ var m=__API.meetsPremiumRule(byId[i]); return m && m.ok; })")
+   and ('応募フォーム' in run("byId['other-20261211-edion-set1'].note")))
 
 print('\n' + ('FAILED %d checks' % _fail if _fail else 'ALL %d checks passed' % _pass))
 sys.exit(1 if _fail else 0)
