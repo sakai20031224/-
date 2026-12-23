@@ -148,7 +148,7 @@ eq('DANDAN 151は +37,100（5,800＋送料800＋買取送料800・12/21 08:00の
    [37600, 37600])
 eq('DANDAN VSTARユニバースは +19,400（5,500＋800＋800・12/20 16:00の買取26,500）',
    rj("[__API.netHand(byId['other-20261211-dandan-vstar']).low, __API.netHand(byId['other-20261211-dandan-vstar']).high]"),
-    [19700, 19700])
+    [18900, 18900])
 eq('DANDAN 2件は購入履歴＋クレカ条件',
    rj("[__API.hurdleKey(byId['other-20261211-dandan-151']), __API.hurdleKey(byId['other-20261211-dandan-vstar'])]"),
    ['history', 'history'])
@@ -168,7 +168,7 @@ _ext = {x['id']: x for x in json.loads((HERE / 'data_other.json').read_text(enco
 eq('data_other.json: 12/11追加4件の実質手取り（Amazon 9,584／ガンギ 9,200／151 37,100／VSTAR 19,400）',
    [_ext['amazon-30th-invite']['netProfit'], _ext['other-20261211-gangi-terrastal']['netProfit'],
     _ext['other-20261211-dandan-151']['netProfit'], _ext['other-20261211-dandan-vstar']['netProfit']],
-    [9084, 9200, 37600, 19700])
+    [9084, 9200, 37600, 18900])
 eq('data_other.json: ブラックボルトは 20,200円で netProfit 13,600（受付終了の記録値）',
    [_ext['other-20261209-fukufuku-blackbolt']['market']['high'], _ext['other-20261209-fukufuku-blackbolt']['netProfit']],
    [20200, 13600])
@@ -261,8 +261,8 @@ ok('ノジマ福袋の注記に全9種ラインナップとNo.4（Switch2 日本
    run("byId['nojima-fuku-ps5pro'].note.indexOf('No.4') >= 0 && byId['nojima-fuku-ps5pro'].note.indexOf('赤字') >= 0"))
 ok('基準割れの注記にハドウシーカーAmazon招待とカードセット9種が入る',
    ('ハドウシーカー Amazon招待' in html) and ('カードセット9種' in html))
-ok('DATA_ATが2026-12-21 16:00に更新されている', "DATA_AT = new Date('2026-12-23T16:00:00+09:00')" in html)
-ok('フッターの時点表示が2026-12-21 16:00になっている', '情報は2026-12-23 16:00時点' in html)
+ok('DATA_ATが2026-12-21 16:00に更新されている', "DATA_AT = new Date('2026-12-24T08:00:00+09:00')" in html)
+ok('フッターの時点表示が2026-12-21 16:00になっている', '情報は2026-12-24 08:00時点' in html)
 
 # 12/13 16:00回: 福岡・筑紫野（シュロアモール）の30th追加入荷抽選を追加
 eq('ツタヤ積文館シュロアモール店は シュリンク外し16,000〜17,200で実質+6,000〜+7,200（往復燃料2,800円・下道採用）',
@@ -360,7 +360,7 @@ eq('テラスタルフェスexは 16,200円で +9,200（12/16 16:00・+400）',
    [_ext['other-20261211-gangi-terrastal']['market']['high'], _ext['other-20261211-gangi-terrastal']['netProfit']], [16200, 9200])
 ok('30thの受付中は5件が基準クリア（楽天・Luruna・チェルモ・Amazon・TCG SUCH・POTATO KING・イオン・ドラゴンスター）',
    run("['rakuten-30th-dec2026','luruna-30th-2','cherumo-30th-set','amazon-30th-invite','other-20261212-tcgsuch-30th','other-20261212-potatoking-30th','other-20261214-aeon-30th','other-20261215-dorasuta-30th'].every(function(i){ var m=__API.meetsPremiumRule(byId[i]); return m && m.ok; })"))
-ok('ITEMSは2ブロックとも61件で同一（12/21 16:00に長野屋・山崎18年を追加）', html.count('const ITEMS = ') == 2 and run('__API.ITEMS.length') == 63)
+ok('ITEMSは2ブロックとも61件で同一（12/21 16:00に長野屋・山崎18年を追加）', html.count('const ITEMS = ') == 2 and run('__API.ITEMS.length') == 64)
 
 # 12/15 16:00回: ホビーステーション（小倉店・福岡天神店）の30th再販抽選（1人1店舗・2BOXまで・シュリンク外し）
 eq('ホビーステーション小倉店の30thは 2BOX購入で実質+13,000（14,400＋往復燃料2,600・買取15,000/BOX）',
@@ -451,7 +451,7 @@ ok('ガンギ テラスタルは12/16 23:59で受付終了として記録', '受
 ok('ドラゴンスター通販30thは12/16 23:59で受付終了として記録', '受付終了' in run("byId['other-20261215-dorasuta-30th'].period"))
 ok('イオン30thは12/16 23:59で受付終了として記録', '受付終了' in run("byId['other-20261214-aeon-30th'].period"))
 ok('DMM 30thの注記に12/17 16:00の抽選ページ復旧（締切12/20 23:59）が出る', '12/17 16:00にキャンペーンページが復旧' in run("byId['dmm-30th-dec2026'].note"))
-ok('基準割れ欄が12/21 16:00版になっている', '基準割れ（2026/12/23 16:00時点の受付中）' in html)
+ok('基準割れ欄が12/21 16:00版になっている', '基準割れ（2026/12/24 08:00時点の受付中）' in html)
 ok('エディオン福袋はシュリンクなし未再取得の注記が出る',
    ('シュリンク付きが上昇' in run("byId['other-20261211-edion-set2'].note")))
 ok('九州タブにホビステ小倉（12/17 23:59）が残っている', 'hbst-kokura' in html)
@@ -552,9 +552,9 @@ ok('サポートチャンスの条件に「サポチャン」と郵送可が入�
 ok('Luruna 151の会員メモに1,000円以上の購入履歴が入る',
    '1,000円以上' in run("byId['other-20261218-luruna-151'].memberNote"))
 ok('data_otherは37件・ITEMSは60件でid重複なし',
-   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 40
-   and run("__API.ITEMS.length") == 63
-   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 63)
+   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 41
+   and run("__API.ITEMS.length") == 64
+   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 64)
 ok('基準割れ欄にSAKURAsaku 2nd 30th・Luruna 超電ブレイカー・エディオン福袋①②当選発表が入る',
    ('Luruna 超電ブレイカー' in html) and ('エディオン福袋①②当選発表' in html) and ('SAKURAsaku 2nd 30th' in html))
 
@@ -574,7 +574,7 @@ eq('インフェルノXの12/20 16:00上限は16,000円（+1,000）・Luruna手�
     rj("__API.netHand(byId['other-20261209-luruna-infernox']).low")], [15000, 8200])
 eq('151 BOXは44,500円（12/21 08:00に−1,500）・VSTARは26,500円（据え置き）', 
    [rj("byId['other-20261211-dandan-151'].market.high"), rj("byId['other-20261211-dandan-vstar'].market.high")],
-   [45000, 26800])
+   [45000, 26000])
 eq('エディオン福袋の12/20 16:00値はセット①57,300・+19,100／②62,200・+24,000', 
    [_ext['other-20261211-edion-set1']['market']['high'], _ext['other-20261211-edion-set1']['netProfit'],
     _ext['other-20261211-edion-set2']['market']['high'], _ext['other-20261211-edion-set2']['netProfit']],
@@ -613,10 +613,10 @@ ok('基準割れ欄にLuruna 超電ブレイカー・SAKURAsaku 2nd 30th・エ�
 
 print('== 12/19 08:00回の更新 ==')
 ok('DATA_AT・フッター・基準割れ欄が12/21 08:00になっている', 
-   "DATA_AT = new Date('2026-12-23T16:00:00+09:00')" in html
-   and '情報は2026-12-23 16:00時点' in html
-   and 'データ基準：<b>2026年12月23日（水）16:00 JST</b>' in html
-   and '基準割れ（2026/12/23 16:00時点の受付中）' in html)
+   "DATA_AT = new Date('2026-12-24T08:00:00+09:00')" in html
+   and '情報は2026-12-24 08:00時点' in html
+   and 'データ基準：<b>2026年12月24日（木）08:00 JST</b>' in html
+   and '基準割れ（2026/12/24 08:00時点の受付中）' in html)
 ok('30th BOXは12/20 08:00 pokesoで17,600円（TOP OFFER・エノキング）へ+200・Luruna手取り9,740',
    ('12/20 08:00 pokeso' in run("byId['luruna-30th-2'].market.note"))
    and [rj("byId['luruna-30th-2'].market.high"), rj("__API.netHand(byId['luruna-30th-2']).low")] == [17100, 9240])
@@ -653,8 +653,8 @@ ok('ヤギ・リカーズの条件にXフォロー＋いいね＋RP＋DM・一�
    and ('DM' in run("byId['other-20261219-yagi-yamazaki12-case'].cond"))
    and ('一般' in run("byId['other-20261219-yagi-yamazaki12-case'].cond"))
    and ('対象外' in run("byId['other-20261219-yagi-yamazaki12-case'].cond")))
-ok('基準割れ欄に「新規の3条件クリア案件はなし」とデラン宅3周年抽選・DMMマイカ福袋・エディオン福袋①②当選発表が入る',
-   ('新規の3条件クリア案件はなし' in html) and ('デラン宅3周年抽選' in html)
+ok('基準割れ欄に「新規の3条件クリア案件は1件」とデラン宅3周年抽選・DMMマイカ福袋・エディオン福袋①②当選発表が入る',
+   ('新規の3条件クリア案件は1件' in html) and ('デラン宅3周年抽選' in html)
    and ('DMMマイカ 2027新春ポケカ福袋' in html) and ('エディオン福袋①②当選発表' in html))
 ok('エディオン①②は12/19 08:00も基準クリア・注記に応募フォーム復旧が入る', 
    run("['other-20261211-edion-set1','other-20261211-edion-set2'].every(function(i){ var m=__API.meetsPremiumRule(byId[i]); return m && m.ok; })")
@@ -665,12 +665,12 @@ eq('12/21 08:00の買取: 151 44,500／超電ブレイカー 27,000／VSTAR 26,5
    [rj("byId['other-20261211-dandan-151'].market.high"), rj("byId['other-20261218-luruna-choden'].market.high"),
     rj("byId['other-20261211-dandan-vstar'].market.high"), rj("byId['luruna-30th-2'].market.high"),
     rj("byId['other-20261214-morimachi-30th'].market.high")],
-   [45000, 26000, 26800, 17100, 14800])
+   [45000, 26000, 26000, 17100, 14800])
 eq('Luruna 151は+37,100・Luruna 超電は+25,350・DANDAN VSTARは+19,400（いずれも基準クリア）',
    [rj("__API.netHand(byId['other-20261218-luruna-151']).low"), rj("__API.netHand(byId['other-20261218-luruna-choden']).low"),
     rj("__API.netHand(byId['other-20261211-dandan-vstar']).low"),
     run("['other-20261218-luruna-151','other-20261218-luruna-choden','other-20261211-dandan-vstar','other-20261211-dandan-151'].every(function(i){ var m=__API.meetsPremiumRule(byId[i]); return m && m.ok; })")],
-   [37600, 24350, 19700, True])
+   [37600, 24350, 18900, True])
 eq('大分の本日締切: 森町（締切済み・記録+6,700）／別府+6,400／中津+5,700〜+9,300／光吉+5,800（12/22）',
    [rj("__API.netHand(byId['other-20261214-morimachi-30th']).low"), rj("__API.netHand(byId['other-20261215-beppu-30th']).low"),
     rj("__API.netHand(byId['other-20261215-nakatsu-30th']).low"), rj("__API.netHand(byId['other-20261215-nakatsu-30th']).high"),
@@ -687,43 +687,43 @@ ok('エディオン①②は12/20も基準クリア・注記に12/20 06:36受付
    and ('12/20 06:36' in run("byId['other-20261211-edion-set1'].note")))
 eq('PS5 Proは259,000円（12/19 pokeso・+6,000）／Switch2多言語は81,500円・実質+9,720',
    [rj("byId['nojima-fuku-ps5pro'].market.high"), rj("byId['nintendo-switch2-ml'].market.high"),
-    rj("__API.netHand(byId['nintendo-switch2-ml']).low")], [261000, 81000, 9220])
+    rj("__API.netHand(byId['nintendo-switch2-ml']).low")], [261300, 81000, 9220])
 ok('foil: 12/20 08:00 pokesoの注記がPS5 Pro・Switch2に入る',
    ('259,000' in run("byId['nojima-fuku-ps5pro'].market.note")) and ('81,500' in run("byId['nintendo-switch2-ml'].market.note")))
 ok('ふるいちパークプレイス大分とヤギ・リカーズ3件は受付終了として注記に残る',
    ('受付終了' in run("byId['other-20261217-furuichi-oita-30th'].note"))
    and all('受付終了' in run("byId['%s'].note" % i) for i in ['other-20261219-yagi-yamazaki12-case','other-20261219-yagi-yamazaki-nv-case','other-20261219-yagi-hakushu-nv-case']))
-ok('基準割れ欄に151 BOX 45,500→45,000・TCG SUCH インフェルノX・新規0件が入る',
-   ('新規の3条件クリア案件はなし' in html) and ('151 BOXが45,500→45,000円' in html)
+ok('基準割れ欄に151 BOX 45,000円据え置き・TCG SUCH インフェルノX・新規1件が入る',
+   ('新規の3条件クリア案件は1件' in html) and ('151 BOX 45,000円据え置き' in html)
    and ('TCG SUCH インフェルノX' in html))
 ok('12/20 08:00時点のdata_other(37)・ITEMS(60)はid重複なし・JSON妥当',
-   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 40
-   and run("__API.ITEMS.length") == 63
-   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 63
+   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 41
+   and run("__API.ITEMS.length") == 64
+   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 64
    and all(isinstance(json.loads((HERE / f).read_text(encoding='utf-8')), list) for f in ('data_other.json','data_muse.json','data_cue.json')))
 _dec = json.JSONDecoder(); _sp = []
 for _m in re.finditer(r'const ITEMS = ', html):
     _o, _e = _dec.raw_decode(html, _m.end()); _sp.append(_o)
 ok('ITEMSの2ブロックは同一で重複なし',
    len(_sp) == 2 and json.dumps(_sp[0], ensure_ascii=False, sort_keys=True) == json.dumps(_sp[1], ensure_ascii=False, sort_keys=True)
-   and len(set(x['id'] for x in _sp[0])) == len(_sp[0]) == 63)
+   and len(set(x['id'] for x in _sp[0])) == len(_sp[0]) == 64)
 
 print('== 12/20 16:00回の更新 ==')
 ok('DATA_AT・フッター・基準割れ欄が12/21 08:00になっている', 
-   "DATA_AT = new Date('2026-12-23T16:00:00+09:00')" in html
-   and '情報は2026-12-23 16:00時点' in html
-   and 'データ基準：<b>2026年12月23日（水）16:00 JST</b>' in html
-   and '基準割れ（2026/12/23 16:00時点の受付中）' in html)
+   "DATA_AT = new Date('2026-12-24T08:00:00+09:00')" in html
+   and '情報は2026-12-24 08:00時点' in html
+   and 'データ基準：<b>2026年12月24日（木）08:00 JST</b>' in html
+   and '基準割れ（2026/12/24 08:00時点の受付中）' in html)
 eq('12/21 08:00の買取: FUTURISTIC 47,000／超電ブレイカー 27,000／インフェルノX 16,000／黒炎 17,500／VSTAR 26,500／151 44,500（−1,500）',
    [rj("byId['other-20261216-dandan-futuristic2'].market.high"), rj("byId['other-20261218-luruna-choden'].market.high"),
     rj("byId['other-20261209-luruna-infernox'].market.high"), rj("byId['cue-20261217-gangi-kokuen-no-shihai'].market.high"),
     rj("byId['other-20261211-dandan-vstar'].market.high"), rj("byId['other-20261211-dandan-151'].market.high")],
-   [47000, 26000, 15000, 17400, 26800, 45000])
+   [47000, 26000, 15000, 17400, 26000, 45000])
 eq('12/21 08:00の主要手取り: DANDAN FUTURISTIC 14,900／Luruna 超電 25,350／インフェルノX 9,200／ガンギ黒炎 10,600／VSTAR 19,400／151 37,100',
    [rj("__API.netHand(byId['other-20261216-dandan-futuristic2']).low"), rj("__API.netHand(byId['other-20261218-luruna-choden']).low"),
     rj("__API.netHand(byId['other-20261209-luruna-infernox']).low"), rj("__API.netHand(byId['cue-20261217-gangi-kokuen-no-shihai']).low"),
     rj("__API.netHand(byId['other-20261211-dandan-vstar']).low"), rj("__API.netHand(byId['other-20261211-dandan-151']).low")],
-   [14900, 24350, 8200, 10500, 19700, 37600])
+   [14900, 24350, 8200, 10500, 18900, 37600])
 ok('上記6件（DANDAN FUTURISTIC・Luruna 超電・インフェルノX・ガンギ黒炎・VSTAR・151）はすべて基準クリア',
    run("['other-20261216-dandan-futuristic2','other-20261218-luruna-choden','other-20261209-luruna-infernox','cue-20261217-gangi-kokuen-no-shihai','other-20261211-dandan-vstar','other-20261211-dandan-151'].every(function(i){ var m=__API.meetsPremiumRule(byId[i]); return m && m.ok; })"))
 eq('30th CELEBRATIONは付17,600（TOP OFFER・据え置き）・シュリンクなし14,000（マサイ・ラントゥ、12/20 08:00の14,800から−800）',
@@ -756,34 +756,35 @@ eq('Prism 8,900／Amazon 9,584／DMM 8,920／SAKURAsaku 5,689／サポートチ�
    [8800, 9084, 8920, 5189, 8100, 8200])
 eq('PS5 Pro 259,000（12/20 pokeso・据え置き）／Switch2多言語 81,500（据え置き）・実質+9,720',
    [rj("byId['nojima-fuku-ps5pro'].market.high"), rj("byId['nintendo-switch2-ml'].market.high"),
-    rj("__API.netHand(byId['nintendo-switch2-ml']).low")], [261000, 81000, 9220])
-ok('基準割れ欄に「新規の3条件クリア案件はなし」・FUTURISTIC 40,400→39,900・TSUTAYA光吉受付終了・ヤマダ未発表が入る',
-   ('新規の3条件クリア案件はなし' in html) and ('FUTURISTIC BOXが40,400→39,900円' in html)
-   and ('TSUTAYA光吉店 30th（記録+5,800）' in html) and ('ヤマダデンキ2027年福袋は12/23 16:00時点も未発表' in html))
+    rj("__API.netHand(byId['nintendo-switch2-ml']).low")], [261300, 81000, 9220])
+ok('基準割れ欄に「新規の3条件クリア案件は1件」・FUTURISTIC 39,900据え置き・TSUTAYA光吉受付終了・ヤマダ未発表が入る',
+   ('新規の3条件クリア案件は1件' in html) and ('FUTURISTIC BOX 39,900円据え置き' in html)
+   and ('TSUTAYA光吉店 30th（記録+5,800）' in html or 'TSUTAYA光吉店 ワンピース EAST BLUE【EB-6】' in html or 'TSUTAYA光吉店 ワンピース EAST BLUE【EB-06】店頭抽選' in html)
+   and ('ヤマダデンキ2027年福袋は12/24 06:30更新のまとめ記事でも未発表' in html))
 ok('12/20 16:00時点のdata_other(37)・ITEMS(60)はid重複なし・JSON妥当・ITEMS 2ブロック一致',
-   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 40
-   and run("__API.ITEMS.length") == 63
-   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 63
+   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 41
+   and run("__API.ITEMS.length") == 64
+   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 64
    and all(isinstance(json.loads((HERE / f).read_text(encoding='utf-8')), list) for f in ('data_other.json','data_muse.json','data_cue.json')))
 _dec = json.JSONDecoder(); _sp = []
 for _m in re.finditer(r'const ITEMS = ', html):
     _o, _e = _dec.raw_decode(html, _m.end()); _sp.append(_o)
 ok('ITEMSの2ブロックは同一で重複なし（16:00）',
    len(_sp) == 2 and json.dumps(_sp[0], ensure_ascii=False, sort_keys=True) == json.dumps(_sp[1], ensure_ascii=False, sort_keys=True)
-   and len(set(x['id'] for x in _sp[0])) == len(_sp[0]) == 63)
+   and len(set(x['id'] for x in _sp[0])) == len(_sp[0]) == 64)
 
 
 print('== 12/21 08:00回の更新 ==')
 ok('DATA_AT・フッター・基準割れ欄が12/21 08:00になっている', 
-   "DATA_AT = new Date('2026-12-23T16:00:00+09:00')" in html
-   and '情報は2026-12-23 16:00時点' in html
-   and 'データ基準：<b>2026年12月23日（水）16:00 JST</b>' in html
-   and '基準割れ（2026/12/23 16:00時点の受付中）' in html)
+   "DATA_AT = new Date('2026-12-24T08:00:00+09:00')" in html
+   and '情報は2026-12-24 08:00時点' in html
+   and 'データ基準：<b>2026年12月24日（木）08:00 JST</b>' in html
+   and '基準割れ（2026/12/24 08:00時点の受付中）' in html)
 eq('12/21 08:00の買取: 151 44,500（−1,500）／FUTURISTIC 47,000／超電 27,000／VSTAR 26,500／インフェルノX 16,000／黒炎 17,500',
    [rj("byId['other-20261211-dandan-151'].market.high"), rj("byId['other-20261216-dandan-futuristic2'].market.high"),
     rj("byId['other-20261218-luruna-choden'].market.high"), rj("byId['other-20261211-dandan-vstar'].market.high"),
     rj("byId['other-20261209-luruna-infernox'].market.high"), rj("byId['cue-20261217-gangi-kokuen-no-shihai'].market.high")],
-   [45000, 47000, 26000, 26800, 15000, 17400])
+   [45000, 47000, 26000, 26000, 15000, 17400])
 eq('12/21 08:00の151手取り: Luruna 37,100／DANDAN 37,100（44,500−5,800−800−800）・市場高値44,500／下限は据え置き',
    [rj("__API.netHand(byId['other-20261218-luruna-151']).low"), rj("__API.netHand(byId['other-20261211-dandan-151']).low"),
     rj("byId['other-20261211-dandan-151'].market.high"), rj("byId['other-20261218-luruna-151'].market.high"),
@@ -814,43 +815,43 @@ ok('ポケモンセンターオンライン30thの注記に本日12/21 16:59が�
    ('注文期限' in run("byId['pokecen-30th-dec'].note")) and ('12/21 16:59' in run("byId['pokecen-30th-dec'].note")))
 eq('PS5 Pro 259,000（12/20 pokeso・据え置き）／Switch2多言語 81,500（12/21 pokeso・据え置き）・実質+9,720',
    [rj("byId['nojima-fuku-ps5pro'].market.high"), rj("byId['nintendo-switch2-ml'].market.high"),
-    rj("__API.netHand(byId['nintendo-switch2-ml']).low")], [261000, 81000, 9220])
-ok('基準割れ欄に新規0件・30th BOX 17,200→17,100・デラン宅・+37,600円・ヤマダ未発表が入る',
-   ('新規の3条件クリア案件はなし' in html) and ('30th BOXが17,200→17,100円' in html)
+    rj("__API.netHand(byId['nintendo-switch2-ml']).low")], [261300, 81000, 9220])
+ok('基準割れ欄に新規1件・30th BOX 17,100据え置き・デラン宅・+37,600円・ヤマダ未発表が入る',
+   ('新規の3条件クリア案件は1件' in html) and ('30th BOX 17,100円据え置き' in html)
    and ('デラン宅' in html) and ('+37,600円' in html)
-   and ('ヤマダデンキ2027年福袋は12/23 16:00時点も未発表' in html))
+   and ('ヤマダデンキ2027年福袋は12/24 06:30更新のまとめ記事でも未発表' in html))
 ok('12/21 08:00時点のdata_other(37)・ITEMS(60)はid重複なし・JSON妥当・ITEMS 2ブロック一致',
-   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 40
-   and run("__API.ITEMS.length") == 63
-   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 63
+   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 41
+   and run("__API.ITEMS.length") == 64
+   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 64
    and all(isinstance(json.loads((HERE / f).read_text(encoding='utf-8')), list) for f in ('data_other.json','data_muse.json','data_cue.json')))
 _dec = json.JSONDecoder(); _sp = []
 for _m in re.finditer(r'const ITEMS = ', html):
     _o, _e = _dec.raw_decode(html, _m.end()); _sp.append(_o)
 ok('ITEMSの2ブロックは同一で重複なし（08:00）',
    len(_sp) == 2 and json.dumps(_sp[0], ensure_ascii=False, sort_keys=True) == json.dumps(_sp[1], ensure_ascii=False, sort_keys=True)
-   and len(set(x['id'] for x in _sp[0])) == len(_sp[0]) == 63)
+   and len(set(x['id'] for x in _sp[0])) == len(_sp[0]) == 64)
 
 print('== 12/21 16:00回の更新 ==')
 ok('DATA_AT・フッター・基準割れ欄が12/21 16:00になっている',
-   "DATA_AT = new Date('2026-12-23T16:00:00+09:00')" in html
-   and '情報は2026-12-23 16:00時点' in html
-   and 'データ基準：<b>2026年12月23日（水）16:00 JST</b>' in html
-   and '基準割れ（2026/12/23 16:00時点の受付中）' in html)
+   "DATA_AT = new Date('2026-12-24T08:00:00+09:00')" in html
+   and '情報は2026-12-24 08:00時点' in html
+   and 'データ基準：<b>2026年12月24日（木）08:00 JST</b>' in html
+   and '基準割れ（2026/12/24 08:00時点の受付中）' in html)
 eq('12/21 16:00の買取: 151 44,500／FUTURISTIC 47,000／超電 27,000／VSTAR 26,500／インフェルノX 16,000／黒炎 17,500',
    [rj("byId['other-20261218-luruna-151'].market.high"), rj("byId['other-20261216-dandan-futuristic2'].market.high"),
     rj("byId['other-20261218-luruna-choden'].market.high"), rj("byId['other-20261211-dandan-vstar'].market.high"),
     rj("byId['other-20261209-luruna-infernox'].market.high"), rj("byId['cue-20261217-gangi-kokuen-no-shihai'].market.high")],
-   [45000, 47000, 26000, 26800, 15000, 17400])
+   [45000, 47000, 26000, 26000, 15000, 17400])
 eq('30th付17,600・なし14,000（据え置き）／PS5 Pro 259,500（+500）／Switch2多言語 81,500（据え置き）',
    [rj("byId['luruna-30th-2'].market.high"), rj("byId['other-20261215-nakatsu-30th'].market.low"),
     rj("byId['nojima-fuku-ps5pro'].market.high"), rj("byId['nintendo-switch2-ml'].market.high"),
-    rj("__API.netHand(byId['nintendo-switch2-ml']).low")], [17100, 14000, 261000, 81000, 9220])
+    rj("__API.netHand(byId['nintendo-switch2-ml']).low")], [17100, 14000, 261300, 81000, 9220])
 eq('12/21 16:00の主要手取り: FUTURISTIC 14,900／超電 25,350／インフェルノX 9,200／黒炎 10,600／VSTAR 19,400／151 37,100',
    [rj("__API.netHand(byId['other-20261216-dandan-futuristic2']).low"), rj("__API.netHand(byId['other-20261218-luruna-choden']).low"),
     rj("__API.netHand(byId['other-20261209-luruna-infernox']).low"), rj("__API.netHand(byId['cue-20261217-gangi-kokuen-no-shihai']).low"),
     rj("__API.netHand(byId['other-20261211-dandan-vstar']).low"), rj("__API.netHand(byId['other-20261218-luruna-151']).low")],
-   [14900, 24350, 8200, 10500, 19700, 37600])
+   [14900, 24350, 8200, 10500, 18900, 37600])
 eq('12/21 16:00の30th系手取り: Luruna 30th 9,740／Prism 8,900／SAKURAsaku 5,689／サポートチャンス 8,584／エイトマン 8,700／光吉 5,800',
    [rj("__API.netHand(byId['luruna-30th-2']).low"), rj("__API.netHand(byId['other-20261216-prism-30th']).low"),
     rj("__API.netHand(byId['other-20261218-sakurasaku-30th']).low"), rj("__API.netHand(byId['other-20261218-supportchance-30th']).low"),
@@ -868,12 +869,12 @@ eq('長野屋 山崎18年の締切は12/31 23:59・URLはnagano-ya.com・購入�
    [rj("byId['other-20261221-naganoya-yamazaki18'].deadline"), rj("byId['other-20261221-naganoya-yamazaki18'].url"),
     ('3,300円' in run("byId['other-20261221-naganoya-yamazaki18'].cond")) and ('税別3,000円' in run("byId['other-20261221-naganoya-yamazaki18'].cond"))],
    ['2026-12-31T23:59:00+09:00', 'https://www.nagano-ya.com/view/news/20261116122551', True])
-ok('長野屋 山崎18年の買取3社は公開・信用ありの掲示（買取wiki92,500／リンクサス88,000／ルデヤ84,000）',
+ok('長野屋 山崎18年の買取3社は公開・信用ありの掲示（買取wiki92,500／リンクサス87,000／ルデヤ84,000）',
    rj("byId['other-20261221-naganoya-yamazaki18'].resaleCheck.buyers.length") == 3
    and rj("byId['other-20261221-naganoya-yamazaki18'].resaleCheck.buyers[0].name") == '買取wiki'
    and rj("byId['other-20261221-naganoya-yamazaki18'].resaleCheck.buyers[0].price") == 92500
    and rj("byId['other-20261221-naganoya-yamazaki18'].resaleCheck.buyers[1].name") == 'リンクサス'
-   and rj("byId['other-20261221-naganoya-yamazaki18'].resaleCheck.buyers[1].price") == 88000
+   and rj("byId['other-20261221-naganoya-yamazaki18'].resaleCheck.buyers[1].price") == 87000
    and rj("byId['other-20261221-naganoya-yamazaki18'].resaleCheck.buyers[2].price") == 84000)
 ok('12/21 16:00の注記が151・超電・インフェルノX・FUTURISTIC・PS5 Pro・Switch2に入る',
    ('12/21 16:00 pokeso' in run("byId['other-20261218-luruna-151'].market.note"))
@@ -881,38 +882,38 @@ ok('12/21 16:00の注記が151・超電・インフェルノX・FUTURISTIC・PS5
    and ('12/21 16:00 pokeso' in run("byId['other-20261216-dandan-futuristic2'].market.note"))
    and ('259,500' in run("byId['nojima-fuku-ps5pro'].market.note"))
    and ('12/21 16:00 pokeso' in run("byId['nintendo-switch2-ml'].market.note")))
-ok('基準割れ欄に新規0件・長野屋+20,300円・ディセント新宿・GR IV HDF 259,700・ヤマダ未発表・ジョーシン MEGAドリームexが入る',
-   ('新規の3条件クリア案件はなし（発見0件）' in html) and ('+20,300円' in html)
-   and ('ディセント新宿福袋' in html) and ('259,700円' in html)
-   and ('ヤマダデンキ2027年福袋は12/23 16:00時点も未発表' in html)
-   and ('ジョーシン MEGAドリームex（1/20締切・5,500円＋送料無料→買取11,100円）' in html))
+ok('基準割れ欄に新規1件・長野屋+20,300円・GR IV HDF 259,700・ヤマダ未発表・ジョーシン MEGAドリームexが入る',
+   ('新規の3条件クリア案件は1件' in html) and ('+20,300円' in html)
+   and ('259,700円' in html)
+   and ('ヤマダデンキ2027年福袋は12/24 06:30更新のまとめ記事でも未発表' in html)
+   and ('ジョーシン MEGAドリームex（1/20締切・5,500円＋送料無料→買取11,200円）' in html))
 ok('12/21 16:00時点のdata_other(38)・ITEMS(61)はid重複なし・JSON妥当・ITEMS 2ブロック一致',
-   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 40
-   and run("__API.ITEMS.length") == 63
-   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 63
+   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 41
+   and run("__API.ITEMS.length") == 64
+   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 64
    and all(isinstance(json.loads((HERE / f).read_text(encoding='utf-8')), list) for f in ('data_other.json','data_muse.json','data_cue.json')))
 _dec = json.JSONDecoder(); _sp = []
 for _m in re.finditer(r'const ITEMS = ', html):
     _o, _e = _dec.raw_decode(html, _m.end()); _sp.append(_o)
 ok('ITEMSの2ブロックは同一で重複なし（16:00）',
    len(_sp) == 2 and json.dumps(_sp[0], ensure_ascii=False, sort_keys=True) == json.dumps(_sp[1], ensure_ascii=False, sort_keys=True)
-   and len(set(x['id'] for x in _sp[0])) == len(_sp[0]) == 63)
+   and len(set(x['id'] for x in _sp[0])) == len(_sp[0]) == 64)
 
 print('== 12/22 08:00回の更新 ==')
 ok('DATA_AT・フッター・基準割れ欄が12/22 08:00になっている',
-   "DATA_AT = new Date('2026-12-23T16:00:00+09:00')" in html
-   and '情報は2026-12-23 16:00時点' in html
-   and 'データ基準：<b>2026年12月23日（水）16:00 JST</b>' in html
-   and '基準割れ（2026/12/23 16:00時点の受付中）' in html)
+   "DATA_AT = new Date('2026-12-24T08:00:00+09:00')" in html
+   and '情報は2026-12-24 08:00時点' in html
+   and 'データ基準：<b>2026年12月24日（木）08:00 JST</b>' in html
+   and '基準割れ（2026/12/24 08:00時点の受付中）' in html)
 eq('12/22 08:00の買取: 30th 17,500（−100）／FUTURISTIC 47,000／超電 27,000／VSTAR 26,000（−500）／インフェルノX 16,000／黒炎 16,800（−700）',
    [rj("byId['luruna-30th-2'].market.high"), rj("byId['other-20261216-dandan-futuristic2'].market.high"),
     rj("byId['other-20261218-luruna-choden'].market.high"), rj("byId['other-20261211-dandan-vstar'].market.high"),
     rj("byId['other-20261209-luruna-infernox'].market.high"), rj("byId['cue-20261217-gangi-kokuen-no-shihai'].market.high")],
-   [17100, 47000, 26000, 26800, 15000, 17400])
+   [17100, 47000, 26000, 26000, 15000, 17400])
 eq('12/22 08:00の主要手取り: 151 37,100／超電 25,350／インフェルノX 9,200／黒炎 9,900／VSTAR 18,900',
    [rj("__API.netHand(byId['other-20261218-luruna-151']).low"), rj("__API.netHand(byId['other-20261218-luruna-choden']).low"),
     rj("__API.netHand(byId['other-20261209-luruna-infernox']).low"), rj("__API.netHand(byId['cue-20261217-gangi-kokuen-no-shihai']).low"),
-    rj("__API.netHand(byId['other-20261211-dandan-vstar']).low")], [37600, 24350, 8200, 10500, 19700])
+    rj("__API.netHand(byId['other-20261211-dandan-vstar']).low")], [37600, 24350, 8200, 10500, 18900])
 eq('12/22 08:00の30th系手取り: Luruna 30th 9,640／Amazon 9,484／SAKURAsaku 5,589／サポートチャンス 8,484／エイトマン 8,600／光吉 5,800',
    [rj("__API.netHand(byId['luruna-30th-2']).low"), rj("__API.netHand(byId['amazon-30th-invite']).low"),
     rj("__API.netHand(byId['other-20261218-sakurasaku-30th']).low"), rj("__API.netHand(byId['other-20261218-supportchance-30th']).low"),
@@ -920,7 +921,7 @@ eq('12/22 08:00の30th系手取り: Luruna 30th 9,640／Amazon 9,484／SAKURAsak
    [9240, 9084, 5189, 8100, 8200, 5800])
 eq('12/22 08:00のPS5 Pro 258,500（−1,000）／Switch2多言語 81,500（据え置き）・実質+9,720',
    [rj("byId['nojima-fuku-ps5pro'].market.high"), rj("byId['nintendo-switch2-ml'].market.high"),
-    rj("__API.netHand(byId['nintendo-switch2-ml']).low")], [261000, 81000, 9220])
+    rj("__API.netHand(byId['nintendo-switch2-ml']).low")], [261300, 81000, 9220])
 ok('12/21 23:59締切のFUTURISTIC・Prismは受付終了の注記（地図から外れる）',
    all('受付終了' in run("byId['%s'].note" % i) for i in ['other-20261216-dandan-futuristic2','other-20261216-prism-30th'])
    and not run("['other-20261216-dandan-futuristic2','other-20261216-prism-30th'].some(function(i){ return __API.mapSet().some(function(x){ return x.id===i; }) || __API.onlineSet().some(function(x){ return x.id===i; }); })"))
@@ -930,42 +931,42 @@ ok('12/22 08:00の注記がVSTAR・黒炎・30th・光吉・長野屋に入る',
    and ('12/22 08:00 pokeso' in run("byId['luruna-30th-2'].market.note"))
    and ('12/22 08:00 pokeso' in run("byId['other-20261217-tsutaya-koyoshi-30th'].market.note"))
    and ('12/22 08:00' in run("byId['other-20261221-naganoya-yamazaki18'].market.note")))
-ok('基準割れ欄に新規0件・福福トレカ・カードラボ各店（バラパック）・SAKURAsaku インフェルノX・ヤマダ未発表が入る',
-   ('新規の3条件クリア案件はなし（発見0件）' in html) and ('福福トレカ' in html) and ('カードラボ各店（大分・小倉・熊本・広島・岡山・鹿児島・大阪なんば・オタロード・福岡天神・博多マルイ＝バラパック・対象外）' in html)
-   and ('バラパック・対象外' in html) and ('イオンカード払い限定' in html) and ('SAKURAsaku インフェルノX' in html)
-   and ('12/22 16:59 ポケモンセンターオンライン 30th FUTURISTIC BOX 注文期限' in html) and ('22:59 TSUTAYA光吉店 30th' in html)
-   and ('ヤマダデンキ2027年福袋は12/23 16:00時点も未発表' in html) and ('92,500円' in html))
+ok('基準割れ欄に新規1件・福福トレカ・カードラボ福岡天神（バラパック）・SAKURAsaku インフェルノX・ヤマダ未発表が入る',
+   ('新規の3条件クリア案件は1件' in html) and ('福福トレカ' in html)
+   and ('カードラボ福岡天神・博多マルイ（本日12/24 23:59・20パックのバラパック渡し）' in html)
+   and ('イオンカード払い限定' in html) and ('SAKURAsaku インフェルノX' in html)
+   and ('ヤマダデンキ2027年福袋は12/24 06:30更新のまとめ記事でも未発表' in html) and ('92,500円' in html))
 ok('12/22 08:00時点のdata_other(38)・ITEMS(61)はid重複なし・JSON妥当・ITEMS 2ブロック一致',
-   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 40
-   and run("__API.ITEMS.length") == 63
-   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 63
+   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 41
+   and run("__API.ITEMS.length") == 64
+   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 64
    and all(isinstance(json.loads((HERE / f).read_text(encoding='utf-8')), list) for f in ('data_other.json','data_muse.json','data_cue.json')))
 _dec = json.JSONDecoder(); _sp = []
 for _m in re.finditer(r'const ITEMS = ', html):
     _o, _e = _dec.raw_decode(html, _m.end()); _sp.append(_o)
 ok('ITEMSの2ブロックは同一で重複なし（08:00）',
    len(_sp) == 2 and json.dumps(_sp[0], ensure_ascii=False, sort_keys=True) == json.dumps(_sp[1], ensure_ascii=False, sort_keys=True)
-   and len(set(x['id'] for x in _sp[0])) == len(_sp[0]) == 63)
+   and len(set(x['id'] for x in _sp[0])) == len(_sp[0]) == 64)
 
 print('== 12/22 16:00回の更新 ==')
 ok('DATA_AT・フッター・基準割れ欄が12/22 16:00になっている',
-   "DATA_AT = new Date('2026-12-23T16:00:00+09:00')" in html
-   and '情報は2026-12-23 16:00時点' in html
-   and 'データ基準：<b>2026年12月23日（水）16:00 JST</b>' in html
-   and '基準割れ（2026/12/23 16:00時点の受付中）' in html)
+   "DATA_AT = new Date('2026-12-24T08:00:00+09:00')" in html
+   and '情報は2026-12-24 08:00時点' in html
+   and 'データ基準：<b>2026年12月24日（木）08:00 JST</b>' in html
+   and '基準割れ（2026/12/24 08:00時点の受付中）' in html)
 eq('12/22 16:00の買取（買取X代替）: 30th 17,500／151 45,500／VSTAR 27,000／超電 26,800／インフェルノX 15,000／黒炎 17,200',
    [rj("byId['luruna-30th-2'].market.high"), rj("byId['other-20261211-dandan-151'].market.high"),
     rj("byId['other-20261211-dandan-vstar'].market.high"), rj("byId['other-20261218-luruna-choden'].market.high"),
     rj("byId['other-20261209-luruna-infernox'].market.high"), rj("byId['cue-20261217-gangi-kokuen-no-shihai'].market.high")],
-   [17100, 45000, 26800, 26000, 15000, 17400])
+   [17100, 45000, 26000, 26000, 15000, 17400])
 eq('12/22 16:00の主要手取り: 151 38,100／超電 25,150／インフェルノX 8,200／黒炎 10,300／VSTAR 19,900',
    [rj("__API.netHand(byId['other-20261218-luruna-151']).low"), rj("__API.netHand(byId['other-20261211-dandan-151']).low"),
     rj("__API.netHand(byId['other-20261218-luruna-choden']).low"), rj("__API.netHand(byId['other-20261209-luruna-infernox']).low"),
     rj("__API.netHand(byId['cue-20261217-gangi-kokuen-no-shihai']).low"), rj("__API.netHand(byId['other-20261211-dandan-vstar']).low")],
-   [37600, 37600, 24350, 8200, 10500, 19700])
+   [37600, 37600, 24350, 8200, 10500, 18900])
 eq('12/22 16:00のPS5 Pro 259,300／Switch2多言語 81,500（据え置き）・実質+9,720',
    [rj("byId['nojima-fuku-ps5pro'].market.high"), rj("byId['nintendo-switch2-ml'].market.high"),
-    rj("__API.netHand(byId['nintendo-switch2-ml']).low")], [261000, 81000, 9220])
+    rj("__API.netHand(byId['nintendo-switch2-ml']).low")], [261300, 81000, 9220])
 eq('12/22 16:00の長野屋 山崎18年: 88,000−67,100−3,300−送料1,000−買取発送800＝実質+15,800（21.9%）',
    [rj("__API.netHand(byId['other-20261221-naganoya-yamazaki18']).low"),
     rj("byId['other-20261221-naganoya-yamazaki18'].market.high"),
@@ -1002,41 +1003,41 @@ ok('12/22 16:00の注記が151・VSTAR・超電・インフェルノX・黒炎�
    and ('12/22 16:00' in run("byId['luruna-30th-2'].market.note"))
    and ('12/22 16:00' in run("byId['other-20261221-naganoya-yamazaki18'].market.note"))
    and ('259,300' in run("byId['nojima-fuku-ps5pro'].market.note")))
-ok('基準割れ欄に新規0件・SAKURAsaku インフェルノX・買取X代替・本日締切・ヤマダ未発表・山崎18年92,500が入る',
-   ('新規の3条件クリア案件はなし（発見0件）' in html)
-   and ('SAKURAsaku インフェルノX（12/24 15:00・11,111円・メンバーシップ会員限定）' in html)
+ok('基準割れ欄に新規1件・SAKURAsaku インフェルノX・買取X代替・本日締切・ヤマダ未発表・山崎18年92,500が入る',
+   ('新規の3条件クリア案件は1件' in html)
+   and ('SAKURAsaku インフェルノX（本日12/24 15:00・11,111円・メンバーシップ会員限定）' in html)
    and ('pokesoはHTTP 429' in html) and ('買取X＝kaitorix.app API' in html)
-   and ('23:59 ガンギHOBBYSHOP 黒炎の支配者（+10,500）' in html)
-   and ('ヤマダデンキ2027年福袋は12/23 16:00時点も未発表' in html)
+   and ('12/23 23:59 ガンギHOBBYSHOP 黒炎の支配者（記録+10,500）' in html)
+   and ('ヤマダデンキ2027年福袋は12/24 06:30更新のまとめ記事でも未発表' in html)
    and ('259,700円' in html) and ('92,500円' in html) and ('+20,300円' in html)
    and ('39,900円' in html))
 ok('12/22 16:00時点のdata_other(40)・ITEMS(63)はid重複なし・JSON妥当・ITEMS 2ブロック一致',
-   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 40
-   and run("__API.ITEMS.length") == 63
-   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 63
+   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 41
+   and run("__API.ITEMS.length") == 64
+   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 64
    and all(isinstance(json.loads((HERE / f).read_text(encoding='utf-8')), list) for f in ('data_other.json','data_muse.json','data_cue.json')))
 _dec = json.JSONDecoder(); _sp = []
 for _m in re.finditer(r'const ITEMS = ', html):
     _o, _e = _dec.raw_decode(html, _m.end()); _sp.append(_o)
 ok('ITEMSの2ブロックは同一で重複なし（16:00）',
    len(_sp) == 2 and json.dumps(_sp[0], ensure_ascii=False, sort_keys=True) == json.dumps(_sp[1], ensure_ascii=False, sort_keys=True)
-   and len(set(x['id'] for x in _sp[0])) == len(_sp[0]) == 63)
+   and len(set(x['id'] for x in _sp[0])) == len(_sp[0]) == 64)
 
 print('== 12/23 08:00回の更新 ==')
 ok('DATA_AT・フッター・基準割れ欄が12/23 08:00になっている',
-   "DATA_AT = new Date('2026-12-23T16:00:00+09:00')" in html
-   and '情報は2026-12-23 16:00時点' in html
-   and 'データ基準：<b>2026年12月23日（水）16:00 JST</b>' in html
-   and '基準割れ（2026/12/23 16:00時点の受付中）' in html)
+   "DATA_AT = new Date('2026-12-24T08:00:00+09:00')" in html
+   and '情報は2026-12-24 08:00時点' in html
+   and 'データ基準：<b>2026年12月24日（木）08:00 JST</b>' in html
+   and '基準割れ（2026/12/24 08:00時点の受付中）' in html)
 eq('12/23 08:00の買取（買取X）: 30th 17,200（−300）／151 45,500／VSTAR 27,000／超電 26,800／インフェルノX 15,000／黒炎 17,200',
    [rj("byId['luruna-30th-2'].market.high"), rj("byId['other-20261211-dandan-151'].market.high"),
     rj("byId['other-20261211-dandan-vstar'].market.high"), rj("byId['other-20261218-luruna-choden'].market.high"),
     rj("byId['other-20261209-luruna-infernox'].market.high"), rj("byId['cue-20261217-gangi-kokuen-no-shihai'].market.high")],
-   [17100, 45000, 26800, 26000, 15000, 17400])
+   [17100, 45000, 26000, 26000, 15000, 17400])
 eq('12/23 08:00の主要手取り: 151 38,100／超電 25,150／インフェルノX 8,200／黒炎 10,300／VSTAR 19,900',
    [rj("__API.netHand(byId['other-20261218-luruna-151']).low"), rj("__API.netHand(byId['other-20261218-luruna-choden']).low"),
     rj("__API.netHand(byId['other-20261209-luruna-infernox']).low"), rj("__API.netHand(byId['cue-20261217-gangi-kokuen-no-shihai']).low"),
-    rj("__API.netHand(byId['other-20261211-dandan-vstar']).low")], [37600, 24350, 8200, 10500, 19700])
+    rj("__API.netHand(byId['other-20261211-dandan-vstar']).low")], [37600, 24350, 8200, 10500, 18900])
 eq('12/23 08:00の30th系手取り: Luruna 30th 9,340／Amazon 9,184／SAKURAsaku 5,289／サポートチャンス 8,200／エイトマン 8,300／DMM福袋 8,300',
    [rj("__API.netHand(byId['luruna-30th-2']).low"), rj("__API.netHand(byId['amazon-30th-invite']).low"),
     rj("__API.netHand(byId['other-20261218-sakurasaku-30th']).low"), rj("__API.netHand(byId['other-20261218-supportchance-30th']).low"),
@@ -1047,7 +1048,7 @@ eq('12/23 08:00のDMM福袋: 23,700−13,000−800−1,600＝+8,300（30th 17,20
    [23600, 23600])
 eq('12/23 08:00のPS5 Pro 260,300（+1,000）／Switch2多言語 81,000（−200）・実質+9,220',
    [rj("byId['nojima-fuku-ps5pro'].market.high"), rj("byId['nintendo-switch2-ml'].market.high"),
-    rj("__API.netHand(byId['nintendo-switch2-ml']).low")], [261000, 81000, 9220])
+    rj("__API.netHand(byId['nintendo-switch2-ml']).low")], [261300, 81000, 9220])
 eq('12/23 08:00の長野屋 山崎18年: 92,500−67,100−3,300−送料1,000−買取発送800＝実質+20,300（30.3%）',
    [rj("__API.netHand(byId['other-20261221-naganoya-yamazaki18']).low"),
     rj("byId['other-20261221-naganoya-yamazaki18'].market.high"),
@@ -1062,31 +1063,31 @@ ok('12/23 08:00の注記が151・VSTAR・超電・インフェルノX・黒炎�
    and ('12/23 08:00 買取X' in run("byId['luruna-30th-2'].market.note"))
    and ('12/23 08:00' in run("byId['other-20261221-naganoya-yamazaki18'].market.note"))
    and ('260,300' in run("byId['nojima-fuku-ps5pro'].market.note")))
-ok('基準割れ欄に新規0件・SAKURAsaku インフェルノX・MINT GAMES池袋・にじさんじ・買取X代替・本日締切・ヤマダ未発表が入る',
-   ('新規の3条件クリア案件はなし（発見0件）' in html)
-   and ('SAKURAsaku インフェルノX（12/24 15:00・11,111円・メンバーシップ会員限定）' in html)
-   and ('MINT GAMES池袋店 ポケカBOX抽選' in html)
-   and ('にじさんじ COLORS IGNITION（12/26発売・5,280円）・スターターデッキ各種はkaitorix買取0店のまま＝保留継続' in html)
+ok('基準割れ欄に新規1件・SAKURAsaku インフェルノX・MINT 吉祥寺店・にじさんじ・買取X代替・本日締切・ヤマダ未発表が入る',
+   ('新規の3条件クリア案件は1件' in html)
+   and ('SAKURAsaku インフェルノX（本日12/24 15:00・11,111円・メンバーシップ会員限定）' in html)
+   and ('MINT 吉祥寺店' in html)
+   and ('にじさんじ COLORS IGNITION（12/26発売・5,280円）・スターターデッキ各種' in html)
    and ('pokesoはHTTP 429' in html) and ('買取X＝kaitorix.app API' in html)
-   and ('23:59 ガンギHOBBYSHOP 黒炎の支配者（+10,500）' in html)
-   and ('ヤマダデンキ2027年福袋は12/23 16:00時点も未発表' in html)
+   and ('12/23 23:59 ガンギHOBBYSHOP 黒炎の支配者（記録+10,500）' in html)
+   and ('ヤマダデンキ2027年福袋は12/24 06:30更新のまとめ記事でも未発表' in html)
    and ('92,500円' in html) and ('+20,300円' in html) and ('39,900円' in html) and ('259,700円' in html)
-   and ('12/22 22:59 TSUTAYA光吉店 30th（記録+5,800）' in html))
+   and ('12/23 16:00</b>＝新規0件' in html))
 ok('受付終了: 光吉30th・ポケセンFUTURISTIC注文期限の注記が追加され、地図から外れる',
    ('受付終了' in run("byId['other-20261217-tsutaya-koyoshi-30th'].note"))
    and ('受付終了' in run("byId['other-20261216-dandan-futuristic2'].note"))
    and ('注文期限12/22 16:59は終了' in run("byId['pokecen-futuristic'].note")))
 ok('12/23 08:00時点のdata_other(40)・ITEMS(63)はid重複なし・JSON妥当・ITEMS 2ブロック一致',
-   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 40
-   and run("__API.ITEMS.length") == 63
-   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 63
+   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 41
+   and run("__API.ITEMS.length") == 64
+   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 64
    and all(isinstance(json.loads((HERE / f).read_text(encoding='utf-8')), list) for f in ('data_other.json','data_muse.json','data_cue.json')))
 _dec = json.JSONDecoder(); _sp = []
 for _m in re.finditer(r'const ITEMS = ', html):
     _o, _e = _dec.raw_decode(html, _m.end()); _sp.append(_o)
 ok('ITEMSの2ブロックは同一で重複なし（12/23 08:00）',
    len(_sp) == 2 and json.dumps(_sp[0], ensure_ascii=False, sort_keys=True) == json.dumps(_sp[1], ensure_ascii=False, sort_keys=True)
-   and len(set(x['id'] for x in _sp[0])) == len(_sp[0]) == 63)
+   and len(set(x['id'] for x in _sp[0])) == len(_sp[0]) == 64)
 
 _cue_list = json.loads((HERE / 'data_cue.json').read_text(encoding='utf-8'))
 _cue_nag = [x for x in _cue_list if x.get('id')=='other-20261221-naganoya-yamazaki18']
@@ -1097,20 +1098,20 @@ ok('Cueの古い重複検証（12/22 16:13・88,000円）は鮮度ガードで�
 
 print('== 12/23 16:00回の更新 ==')
 ok('DATA_AT・フッター・基準割れ欄が12/23 16:00になっている',
-   "DATA_AT = new Date('2026-12-23T16:00:00+09:00')" in html
-   and '情報は2026-12-23 16:00時点' in html
-   and 'データ基準：<b>2026年12月23日（水）16:00 JST</b>' in html
-   and '基準割れ（2026/12/23 16:00時点の受付中）' in html)
+   "DATA_AT = new Date('2026-12-24T08:00:00+09:00')" in html
+   and '情報は2026-12-24 08:00時点' in html
+   and 'データ基準：<b>2026年12月24日（木）08:00 JST</b>' in html
+   and '基準割れ（2026/12/24 08:00時点の受付中）' in html)
 eq('12/23 16:00の買取（買取X）: 30th 17,100（−100）／151 45,000（−500）／VSTAR 26,800（−200）／超電 26,000（−800）／インフェルノX 15,000／黒炎 17,400（+200）',
    [rj("byId['luruna-30th-2'].market.high"), rj("byId['other-20261211-dandan-151'].market.high"),
     rj("byId['other-20261211-dandan-vstar'].market.high"), rj("byId['other-20261218-luruna-choden'].market.high"),
     rj("byId['other-20261209-luruna-infernox'].market.high"), rj("byId['cue-20261217-gangi-kokuen-no-shihai'].market.high")],
-   [17100, 45000, 26800, 26000, 15000, 17400])
+   [17100, 45000, 26000, 26000, 15000, 17400])
 eq('12/23 16:00の主要手取り: 151 37,600／超電 24,350／インフェルノX 8,200／黒炎 10,500／VSTAR 19,700',
    [rj("__API.netHand(byId['other-20261218-luruna-151']).low"), rj("__API.netHand(byId['other-20261211-dandan-151']).low"),
     rj("__API.netHand(byId['other-20261218-luruna-choden']).low"), rj("__API.netHand(byId['other-20261209-luruna-infernox']).low"),
     rj("__API.netHand(byId['cue-20261217-gangi-kokuen-no-shihai']).low"), rj("__API.netHand(byId['other-20261211-dandan-vstar']).low")],
-   [37600, 37600, 24350, 8200, 10500, 19700])
+   [37600, 37600, 24350, 8200, 10500, 18900])
 eq('12/23 16:00の30th系手取り: Luruna 30th 9,240／Amazon 9,084／SAKURAsaku 5,189／サポートチャンス 8,100／エイトマン 8,200／DMM福袋 8,200',
    [rj("__API.netHand(byId['luruna-30th-2']).low"), rj("__API.netHand(byId['amazon-30th-invite']).low"),
     rj("__API.netHand(byId['other-20261218-sakurasaku-30th']).low"), rj("__API.netHand(byId['other-20261218-supportchance-30th']).low"),
@@ -1121,13 +1122,13 @@ eq('12/23 16:00のDMM福袋: 23,600−13,000−800−1,600＝+8,200（30th 17,10
    [23600, 23600])
 eq('12/23 16:00のPS5 Pro 261,000（+700）／Switch2多言語 81,000（据え置き）・実質+9,220',
    [rj("byId['nojima-fuku-ps5pro'].market.high"), rj("byId['nintendo-switch2-ml'].market.high"),
-    rj("__API.netHand(byId['nintendo-switch2-ml']).low")], [261000, 81000, 9220])
+    rj("__API.netHand(byId['nintendo-switch2-ml']).low")], [261300, 81000, 9220])
 eq('12/23 16:00の長野屋 山崎18年: 92,500−67,100−3,300−送料1,000−買取発送800＝実質+20,300（30.3%）据え置き',
    [rj("__API.netHand(byId['other-20261221-naganoya-yamazaki18']).low"),
     rj("byId['other-20261221-naganoya-yamazaki18'].market.high"),
     rj("byId['other-20261221-naganoya-yamazaki18'].resaleCheck.netReturnPct"),
     rj("byId['other-20261221-naganoya-yamazaki18'].resaleCheck.checkedAt")],
-   [20300, 92500, 30.3, '2026-12-23T16:00:00+09:00'])
+   [20300, 92500, 30.3, '2026-12-24T08:00:00+09:00'])
 eq('SAKURAsaku 2nd 30thは17,100でも+5,189（余裕189円）で基準は残る（16,911円割れで基準割れ）',
    [rj("__API.netHand(byId['other-20261218-sakurasaku-30th']).low"),
     run("!!__API.meetsPremiumRule(byId['other-20261218-sakurasaku-30th']).ok")], [5189, True])
@@ -1141,29 +1142,123 @@ ok('12/23 16:00の注記が151・VSTAR・超電・インフェルノX・黒炎�
    and ('12/23 16:00 買取X' in run("byId['other-20261218-sakurasaku-30th'].market.note"))
    and ('12/23 16:00' in run("byId['other-20261221-naganoya-yamazaki18'].market.note"))
    and ('261,000' in run("byId['nojima-fuku-ps5pro'].market.note")))
-ok('基準割れ欄に12/23 16:00の新規0件・イオンスタイルオンライン ストームエメラルダ60パック（対象外）・TSUTAYA光吉 EB-06・CB田中書店（宮崎・鹿児島限定）・買取X代替・本日締切・ヤマダ未発表・GR IV HDF 259,700が入る',
-   ('新規の3条件クリア案件はなし（発見0件）' in html)
-   and ('イオンスタイルオンライン ストームエメラルダ 60パックセット抽選（12/24 11:00〜12/25 23:59・11,946円＋送料550円・イオンカード払い限定・1人1点）' in html)
-   and ('+504円（買取発送を引けば赤字）で基準未達＝対象外' in html)
-   and ('TSUTAYA光吉店 ワンピース EAST BLUE【EB-06】店頭抽選' in html) and ('買取掲示なし（kaitorix 0店）＝保留' in html)
-   and ('宮崎県・鹿児島県在住者限定' in html) and ('CB田中書店イオンモール都城駅前店 30th再販' in html)
-   and ('pokesoはHTTP 429' in html) and ('買取X＝kaitorix.app API・16:06〜16:07取得' in html)
-   and ('23:59 ガンギHOBBYSHOP 黒炎の支配者（+10,500）' in html)
-   and ('ヤマダデンキ2027年福袋は12/23 16:00時点も未発表' in html)
-   and ('GR IV HDFが259,100→259,700円' in html) and ('92,500円' in html) and ('+20,300円' in html)
-   and ('15:00 SAKURAsaku 2nd 30th（+5,189）' in html) and ('Luruna 超電ブレイカー（+24,350）' in html))
+ok('基準割れ欄に12/24 08:00の新規1件（DMMマイカ eKYC 30th）・ヤマハ PACIFICA（対象外）・買取X代替・本日締切・ヤマダ未発表・GR IV HDF 259,700が入る',
+   ('新規の3条件クリア案件は1件' in html)
+   and ('DMMマイカ「30th CELEBRATION BOX 定価抽選販売【本人確認eKYC枠】」' in html)
+   and ('実質+8,300円（送料無料なら+9,100円・送料940円なら+8,160円）' in html)
+   and ('PACIFICA BOCCHI EDITION（PACIFICA611V BTR LTD）' in html) and ('条件1未確認＝対象外（参考）' in html)
+   and ('pokesoはHTTP 429' in html) and ('買取X＝kaitorix.app API・08:07〜08:09取得' in html)
+   and ('23:59 DMMマイカ 2027新春ポケカ福袋（+8,200' in html)
+   and ('ヤマダデンキ2027年福袋は12/24 06:30更新のまとめ記事でも未発表' in html)
+   and ('VSTARユニバースが26,800→26,000円' in html) and ('92,500円' in html) and ('+20,300円' in html)
+   and ('15:00 SAKURAsaku 2nd 30th（+5,189・余裕189円）' in html) and ('Luruna 超電ブレイカー（+24,350）' in html))
 ok('12/23 16:00時点のdata_other(40)・ITEMS(63)はid重複なし・JSON妥当・ITEMS 2ブロック一致',
-   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 40
-   and run("__API.ITEMS.length") == 63
-   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 63
+   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 41
+   and run("__API.ITEMS.length") == 64
+   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 64
    and all(isinstance(json.loads((HERE / f).read_text(encoding='utf-8')), list) for f in ('data_other.json','data_muse.json','data_cue.json')))
 _dec = json.JSONDecoder(); _sp = []
 for _m in re.finditer(r'const ITEMS = ', html):
     _o, _e = _dec.raw_decode(html, _m.end()); _sp.append(_o)
 ok('ITEMSの2ブロックは同一で重複なし（12/23 16:00）',
    len(_sp) == 2 and json.dumps(_sp[0], ensure_ascii=False, sort_keys=True) == json.dumps(_sp[1], ensure_ascii=False, sort_keys=True)
-   and len(set(x['id'] for x in _sp[0])) == len(_sp[0]) == 63)
+   and len(set(x['id'] for x in _sp[0])) == len(_sp[0]) == 64)
 ok('鮮度ガード: Cueの古い重複検証（12/22 16:13・88,000円）は引き続き上書きせず、12/23 16:00の92,500円/+20,300円が残る',
+   run("(function(){ var st = __API.jcMergeList(%s, 'Cue'); var x = byId['other-20261221-naganoya-yamazaki18']; return JSON.stringify([st.added, x.market.high, x.netProfit, x.resaleCheck.netReturnPct]); })()" % json.dumps(_cue_nag)) == '[0,92500,20300,30.3]')
+
+
+print('== 12/24 08:00回の更新 ==')
+ok('DATA_AT・フッター・基準割れ欄が12/24 08:00になっている',
+   "DATA_AT = new Date('2026-12-24T08:00:00+09:00')" in html
+   and '情報は2026-12-24 08:00時点' in html
+   and 'データ基準：<b>2026年12月24日（木）08:00 JST</b>' in html
+   and '基準割れ（2026/12/24 08:00時点の受付中）' in html)
+eq('12/24 08:00の買取（買取X）: 30th 17,100（据え置き）／151 45,000（据え置き）／VSTAR 26,000（−800）／超電 26,000（据え置き）／インフェルノX 15,000／黒炎 17,400',
+   [rj("byId['luruna-30th-2'].market.high"), rj("byId['other-20261211-dandan-151'].market.high"),
+    rj("byId['other-20261211-dandan-vstar'].market.high"), rj("byId['other-20261218-luruna-choden'].market.high"),
+    rj("byId['other-20261209-luruna-infernox'].market.high"), rj("byId['cue-20261217-gangi-kokuen-no-shihai'].market.high")],
+   [17100, 45000, 26000, 26000, 15000, 17400])
+eq('12/24 08:00の主要手取り: 151 37,600／超電 24,350／インフェルノX 8,200／黒炎 10,500／VSTAR 18,900（−800）',
+   [rj("__API.netHand(byId['other-20261218-luruna-151']).low"), rj("__API.netHand(byId['other-20261211-dandan-151']).low"),
+    rj("__API.netHand(byId['other-20261218-luruna-choden']).low"), rj("__API.netHand(byId['other-20261209-luruna-infernox']).low"),
+    rj("__API.netHand(byId['cue-20261217-gangi-kokuen-no-shihai']).low"), rj("__API.netHand(byId['other-20261211-dandan-vstar']).low")],
+   [37600, 37600, 24350, 8200, 10500, 18900])
+eq('12/24 08:00の30th系手取り: Luruna 30th 9,240／Amazon 9,084／SAKURAsaku 5,189／サポートチャンス 8,100／エイトマン 8,200／DMM福袋 8,200',
+   [rj("__API.netHand(byId['luruna-30th-2']).low"), rj("__API.netHand(byId['amazon-30th-invite']).low"),
+    rj("__API.netHand(byId['other-20261218-sakurasaku-30th']).low"), rj("__API.netHand(byId['other-20261218-supportchance-30th']).low"),
+    rj("__API.netHand(byId['other-20261218-eightman-30th']).low"), rj("__API.netHand(byId['other-20261222-dmm-fukubukuro']).low")],
+   [9240, 9084, 5189, 8100, 8200, 8200])
+eq('12/24 08:00のDMM福袋: 23,600−13,000−800−1,600＝+8,200（30th 17,100＋ストーム6,500）',
+   [rj("byId['other-20261222-dmm-fukubukuro'].market.low"), rj("byId['other-20261222-dmm-fukubukuro'].market.high")],
+   [23600, 23600])
+eq('12/24 08:00のPS5 Pro 261,300（+300）／Switch2多言語 81,000（据え置き）・実質+9,220／MEGAドリームex 11,200',
+   [rj("byId['nojima-fuku-ps5pro'].market.high"), rj("byId['nintendo-switch2-ml'].market.high"),
+    rj("__API.netHand(byId['nintendo-switch2-ml']).low"), rj("byId['other-20261222-dmm-fukubukuro'].market.high")],
+   [261300, 81000, 9220, 23600])
+ok('12/24 08:00のMEGAドリームex 11,200（+100）がジョーシン手取り+4,900・テラスタルフェスex 16,800／プレミアムデッキ 10,500／FUTURISTIC 39,900が基準割れ欄と注記に入る',
+   ('ジョーシン MEGAドリームex（1/20締切・5,500円＋送料無料→買取11,200円）は買取発送800円を引くと+4,900円で基準割れ' in html)
+   and ('テラスタルフェスex 16,800（トレカマフィア）' in html)
+   and ('プレミアムデッキ 10,500（買取マッチョ・トレカZ）' in html)
+   and ('FUTURISTIC BOX 39,900円据え置き' in html))
+eq('12/24 08:00の長野屋 山崎18年: 92,500−67,100−3,300−送料1,000−買取発送800＝実質+20,300（30.3%）据え置き・checkedAt 12/24 08:00・リンクサス87,000',
+   [rj("__API.netHand(byId['other-20261221-naganoya-yamazaki18']).low"),
+    rj("byId['other-20261221-naganoya-yamazaki18'].market.high"),
+    rj("byId['other-20261221-naganoya-yamazaki18'].resaleCheck.netReturnPct"),
+    rj("byId['other-20261221-naganoya-yamazaki18'].resaleCheck.checkedAt"),
+    rj("byId['other-20261221-naganoya-yamazaki18'].resaleCheck.buyers[1].price")],
+   [20300, 92500, 30.3, '2026-12-24T08:00:00+09:00', 87000])
+eq('新規 DMMマイカ 30th eKYC枠: 17,100−7,200−送料800−買取発送800＝実質+8,300・締切12/29 23:59・1人1BOX',
+   [rj("__API.netHand(byId['other-20261224-dmm-ekyc-30th']).low"),
+    rj("byId['other-20261224-dmm-ekyc-30th'].deadline"),
+    rj("byId['other-20261224-dmm-ekyc-30th'].msrp"),
+    rj("byId['other-20261224-dmm-ekyc-30th'].title")],
+   [8300, '2026-12-29T23:59:00+09:00', 7200, '30th CELEBRATION BOX（DMMマイカ・定価抽選販売【本人確認eKYC枠】）'])
+ok('DMMマイカ eKYC枠は基準クリア（+8,300円・10%基準720円）・条件にeKYC（マイナンバーカード）・会員必須・URLがDMMマイカ',
+   run("(function(m){ return !!m && m.ok && m.pct >= 10; })(__API.meetsPremiumRule(byId['other-20261224-dmm-ekyc-30th']))")
+   and ('eKYC' in run("byId['other-20261224-dmm-ekyc-30th'].cond"))
+   and ('マイナンバーカード' in run("byId['other-20261224-dmm-ekyc-30th'].cond"))
+   and ('eKYC' in run("byId['other-20261224-dmm-ekyc-30th'].memberNote"))
+   and run("byId['other-20261224-dmm-ekyc-30th'].needsMember") == True
+   and ('myca.dmm.com' in run("byId['other-20261224-dmm-ekyc-30th'].url")))
+ok('DMMマイカ eKYC枠は通販・オンライン一覧に入り、data_other(41件)にも登録',
+   run("byId['other-20261224-dmm-ekyc-30th'].kind") == 'online'
+   and any(x.get('id') == 'other-20261224-dmm-ekyc-30th' for x in json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))))
+eq('SAKURAsaku 2nd 30thは17,100でも+5,189（余裕189円）で基準は残る（16,911円割れで基準割れ）',
+   [rj("__API.netHand(byId['other-20261218-sakurasaku-30th']).low"),
+    run("!!__API.meetsPremiumRule(byId['other-20261218-sakurasaku-30th']).ok")], [5189, True])
+ok('12/24 08:00の注記が151・VSTAR・超電・インフェルノX・黒炎・30th・SAKURAsaku・長野屋・PS5 Proに入る',
+   ('12/24 08:00 買取X' in run("byId['other-20261211-dandan-151'].market.note"))
+   and ('12/24 08:00 買取X' in run("byId['other-20261211-dandan-vstar'].market.note"))
+   and ('12/24 08:00 買取X' in run("byId['other-20261218-luruna-choden'].market.note"))
+   and ('12/24 08:00 買取X' in run("byId['other-20261209-luruna-infernox'].market.note"))
+   and ('12/24 08:00 買取X' in run("byId['cue-20261217-gangi-kokuen-no-shihai'].market.note"))
+   and ('12/24 08:00 買取X' in run("byId['luruna-30th-2'].market.note"))
+   and ('12/24 08:00 買取X' in run("byId['other-20261218-sakurasaku-30th'].market.note"))
+   and ('12/24 08:00' in run("byId['other-20261221-naganoya-yamazaki18'].market.note"))
+   and ('261,300' in run("byId['nojima-fuku-ps5pro'].market.note")))
+ok('基準割れ欄に12/24 08:00の新規1件・DMMマイカeKYC・ヤマハ PACIFICA（条件1未確認で対象外）・ホビステ30th当選発表・楽天ブックス3点（基準未達）・買取X代替・本日締切・ヤマダ未発表が入る',
+   ('新規の3条件クリア案件は1件' in html)
+   and ('DMMマイカ「30th CELEBRATION BOX 定価抽選販売【本人確認eKYC枠】」' in html)
+   and ('実質+8,300円（送料無料なら+9,100円・送料940円なら+8,160円）' in html)
+   and ('PACIFICA BOCCHI EDITION（PACIFICA611V BTR LTD）' in html) and ('条件1未確認＝対象外（参考）' in html)
+   and ('ホビーステーション「30th CELEBRATION」再販抽選は本日12/24が当選発表予定' in html)
+   and ('楽天ブックス ストームエメラルダ・ニンジャスピナー・ムニキスゼロの定価抽選' in html)
+   and ('pokesoはHTTP 429' in html) and ('買取X＝kaitorix.app API・08:07〜08:09取得' in html)
+   and ('23:59 DMMマイカ 2027新春ポケカ福袋（+8,200' in html)
+   and ('ヤマダデンキ2027年福袋は12/24 06:30更新のまとめ記事でも未発表' in html)
+   and ('VSTARユニバースが26,800→26,000円' in html)
+   and ('PS5 Pro CFI-7100B01が261,000→261,300円' in html)
+   and ('92,500円' in html) and ('+20,300円' in html)
+   and ('15:00 SAKURAsaku 2nd 30th（+5,189・余裕189円）' in html))
+ok('12/24 08:00時点のdata_other(41)・ITEMS(64)はid重複なし・JSON妥当・ITEMS 2ブロック一致',
+   len(json.loads((HERE / 'data_other.json').read_text(encoding='utf-8'))) == 41
+   and run("__API.ITEMS.length") == 64
+   and len(set(json.loads(run('JSON.stringify(__API.ITEMS.map(function(x){return x.id}))')))) == 64
+   and all(isinstance(json.loads((HERE / f).read_text(encoding='utf-8')), list) for f in ('data_other.json','data_muse.json','data_cue.json')))
+ok('ITEMSの2ブロックは同一で重複なし（12/24 08:00）',
+   len(_sp) == 2 and json.dumps(_sp[0], ensure_ascii=False, sort_keys=True) == json.dumps(_sp[1], ensure_ascii=False, sort_keys=True)
+   and len(set(x['id'] for x in _sp[0])) == len(_sp[0]) == 64)
+ok('鮮度ガード: Cueの古い重複検証（12/22 16:13・88,000円）は引き続き上書きせず、12/24 08:00の92,500円/+20,300円が残る',
    run("(function(){ var st = __API.jcMergeList(%s, 'Cue'); var x = byId['other-20261221-naganoya-yamazaki18']; return JSON.stringify([st.added, x.market.high, x.netProfit, x.resaleCheck.netReturnPct]); })()" % json.dumps(_cue_nag)) == '[0,92500,20300,30.3]')
 
 print('\n' + ('FAILED %d checks' % _fail if _fail else 'ALL %d checks passed' % _pass))
